@@ -3,6 +3,7 @@ import recursiveDivision from "../lib/algorithms/maze/recursiveDivision";
 import { MAX_COLS, MAX_ROWS, SPEEDS } from "./constants";
 import { constructBorder } from "./constructBorder";
 import { getRandInt } from "./helpers";
+import { resetGrid } from "./resetGrid";
 import { GridType, MazeType, SpeedType, TileType } from "./types";
 
 export const runMazeAlgorithm = async ({
@@ -20,6 +21,7 @@ export const runMazeAlgorithm = async ({
   setIsDisabled: (isDisabled: boolean) => void;
   speed: SpeedType;
 }) => {
+  resetGrid({grid, startTile, endTile});
   var random;
   if (maze === "RANDOM") {
     random = getRandInt(1, 3);
