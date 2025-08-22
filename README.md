@@ -28,7 +28,7 @@ https://github.com/user-attachments/assets/6bc3e608-74dc-41b7-b65d-55f630c674b4
 
 ## 🌐 Live Demo
 
-[Try it now](https://algoflow-patricka.netlify.app/)
+<a href="https://algoflow-patricka.netlify.app/" target="_blank" rel="noopener noreferrer">Try it now</a>
 
 ---
 
