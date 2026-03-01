@@ -5,6 +5,7 @@ import {
   END_TILE_CONFIGURATION,
   START_TILE_CONFIGURATION,
 } from "../utils/constants";
+import { useSearchParams } from "../hooks/useSearchParams";
 
 interface PathfindingContextInterface {
   algorithm: AlgorithmType;
@@ -22,8 +23,9 @@ export const PathfindingContext = createContext<
 >(undefined);
 
 export const PathfindingProvider = ({ children }: { children: ReactNode }) => {
-  const [algorithm, setAlgorithm] = useState<AlgorithmType>("BFS");
-  const [maze, setMaze] = useState<MazeType>("NONE");
+  const { get, set } = useSearchParams();
+  const [algorithm, setAlgorithm] = useState<AlgorithmType>(get("algorithm") as AlgorithmType || "BFS");
+  const [maze, setMaze] = useState<MazeType>(get("maze") as MazeType || "NONE");
   const [grid, setGrid] = useState<GridType>(
     createGrid(START_TILE_CONFIGURATION, END_TILE_CONFIGURATION)
   );
@@ -33,9 +35,15 @@ export const PathfindingProvider = ({ children }: { children: ReactNode }) => {
     <PathfindingContext.Provider
       value={{
         algorithm,
-        setAlgorithm,
+        setAlgorithm: (algorithm: AlgorithmType) => {
+          setAlgorithm(algorithm);
+          set("algorithm", algorithm);
+        },
         maze,
-        setMaze,
+        setMaze: (maze: MazeType) => {
+          setMaze(maze);
+          set("maze", maze);
+        },
         grid,
         setGrid,
         isGraphVisualized,

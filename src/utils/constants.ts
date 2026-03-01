@@ -42,6 +42,8 @@ export const MAZES: MazeSelectType[] = [
   { name: "Random Select", value: "RANDOM" },
 ];
 
+export const MAZE_NAMES = MAZES.map((maze) => maze.value);
+
 export const PATHFINDING_ALGORITHMS: AlgorithmSelectType[] = [
   { name: "Dijkstra", value: "DIJKSTRA" },
   { name: "A-Star", value: "A_STAR" },
