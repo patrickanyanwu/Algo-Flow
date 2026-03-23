@@ -2,6 +2,14 @@
 
 **AlgoFlow** is an interactive pathfinding and maze generation visualizer built using modern web technologies. It allows users to explore how different algorithms work through smooth animations and full user control over speed, algorithms and wall placement.
 
+---
+
+## 🌐 Try it out!
+
+<a href="https://algoflow-patricka.netlify.app/" target="_blank" rel="noopener noreferrer">Try it now</a>
+
+---
+
 ## Technologies Used
 
 - **React**
@@ -23,14 +31,6 @@ https://github.com/user-attachments/assets/6bc3e608-74dc-41b7-b65d-55f630c674b4
   - Random selection between them
 - **Adjustable Animation Speeds**: Choose between slow, medium, or fast
 - **Interactive UI**: Click to add/remove walls and reposition start/end tiles
-
----
-
-## 🌐 Live Demo
-
-<a href="https://algoflow-patricka.netlify.app/" target="_blank" rel="noopener noreferrer">Try it now</a>
-
----
 
 ## Algorithms Explained
 
