@@ -1,16 +1,21 @@
 import { twMerge } from "tailwind-merge";
-import { usePathfinding } from "../hooks/usePathfinding";
 import { MAX_COLS, MAX_ROWS } from "../utils/constants";
 import { Tile } from "./Tile";
 import { MutableRefObject, useState } from "react";
 import { checkIfStartOrEnd, createNewGrid } from "../utils/helpers";
+import { GridId, GridType } from "../utils/types";
 
 export function Grid({
   isVisualizationRunningRef,
+  grid,
+  gridId,
+  onGridChange,
 }: {
   isVisualizationRunningRef: MutableRefObject<boolean>;
+  grid: GridType;
+  gridId: GridId;
+  onGridChange: (grid: GridType, row: number, col: number) => void;
 }) {
-  const { grid, setGrid } = usePathfinding();
   const [isMouseDown, setIsMouseDown] = useState(false);
 
   const handleMouseDown = (row: number, col: number) => {
@@ -20,7 +25,7 @@ export function Grid({
 
     setIsMouseDown(true);
     const newGrid = createNewGrid(grid, row, col);
-    setGrid(newGrid);
+    onGridChange(newGrid, row, col);
   };
 
   const handleMouseUp = (row: number, col: number) => {
@@ -38,7 +43,7 @@ export function Grid({
 
     if (isMouseDown) {
       const newGrid = createNewGrid(grid, row, col);
-      setGrid(newGrid);
+      onGridChange(newGrid, row, col);
     }
   };
 
@@ -67,6 +72,7 @@ export function Grid({
                 key={tileIndex}
                 row={tile.row}
                 col={tile.col}
+                gridId={gridId}
                 isEnd={isEnd}
                 isStart={isStart}
                 isPath={isPath}

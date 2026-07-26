@@ -49,9 +49,9 @@ export class MinHeapAstar<T extends { distance: number }> {
   private sinkDown(index: number): void {
     const length = this.heap.length;
 
-    while (true) {
-      let leftIdx = 2 * index + 1;
-      let rightIdx = 2 * index + 2;
+    while (index < length) {
+      const leftIdx = 2 * index + 1;
+      const rightIdx = 2 * index + 2;
       let smallest = index;
 
       if (

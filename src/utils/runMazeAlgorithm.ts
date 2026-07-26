@@ -4,7 +4,7 @@ import { MAX_COLS, MAX_ROWS, SPEEDS } from "./constants";
 import { constructBorder } from "./constructBorder";
 import { getRandInt } from "./helpers";
 import { resetGrid } from "./resetGrid";
-import { GridType, MazeType, SpeedType, TileType } from "./types";
+import { GridId, GridType, MazeType, SpeedType, TileType } from "./types";
 
 export const runMazeAlgorithm = async ({
   maze,
@@ -13,6 +13,7 @@ export const runMazeAlgorithm = async ({
   endTile,
   setIsDisabled,
   speed,
+  gridIds = ["single"],
 }: {
   maze: MazeType;
   grid: GridType;
@@ -20,17 +21,18 @@ export const runMazeAlgorithm = async ({
   endTile: TileType;
   setIsDisabled: (isDisabled: boolean) => void;
   speed: SpeedType;
+  gridIds?: GridId[];
 }) => {
-  resetGrid({grid, startTile, endTile});
-  var random;
+  resetGrid({ grid, startTile, endTile, gridIds });
+  let random: number | undefined;
   if (maze === "RANDOM") {
     random = getRandInt(1, 3);
   }
   if (maze == "BINARY_TREE" || random === 1) {
-    await binaryTree(grid, startTile, endTile, setIsDisabled, speed);
+    await binaryTree(grid, startTile, endTile, setIsDisabled, speed, gridIds);
   } else if (maze === "RECURSIVE_DIVISION" || random === 2) {
     const currentSpeed = SPEEDS.find((s) => s.value === speed)!.value ?? 2;
-    await constructBorder(grid, startTile, endTile);
+    await constructBorder(grid, startTile, endTile, gridIds);
     await recursiveDivision({
       grid,
       startTile,
@@ -41,6 +43,7 @@ export const runMazeAlgorithm = async ({
       width: Math.floor((MAX_COLS - 1) / 2),
       setIsDisabled,
       speed,
+      gridIds,
     });
     setTimeout(() => {
       setIsDisabled(false);

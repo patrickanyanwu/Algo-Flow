@@ -1,4 +1,4 @@
-import { GridType, SpeedType, TileType } from "../../../utils/types";
+import { GridId, GridType, SpeedType, TileType } from "../../../utils/types";
 import { horizontalDivision } from "./horizontalDivision";
 import { verticalDivision } from "./verticalDivision";
 
@@ -12,6 +12,7 @@ export default async function recursiveDivision({
   width,
   setIsDisabled,
   speed,
+  gridIds = ["single"],
 }: {
   grid: GridType;
   startTile: TileType;
@@ -22,6 +23,7 @@ export default async function recursiveDivision({
   width: number;
   setIsDisabled: (disabled: boolean) => void;
   speed: SpeedType;
+  gridIds?: GridId[];
 }) {
   if (height <= 1 || width <= 1) {
     return; // Base case: if the section is too small, stop recursion
@@ -39,6 +41,7 @@ export default async function recursiveDivision({
       width,
       setIsDisabled,
       speed,
+      gridIds,
     });
   } else {
     await verticalDivision({
@@ -52,6 +55,7 @@ export default async function recursiveDivision({
       width,
       setIsDisabled,
       speed,
+      gridIds,
     });
   }
 }

@@ -1,11 +1,13 @@
 import { MAX_COLS, MAX_ROWS, SPEEDS, WALL_TILE_STYLE } from "./constants";
 import { isRowColEqual } from "./helpers";
-import { SpeedType, TileType } from "./types";
+import { setTileClassName } from "./tileDom";
+import { GridId, SpeedType, TileType } from "./types";
 
 export const createWall = (
   startTile: TileType,
   endTile: TileType,
-  speed: SpeedType
+  speed: SpeedType,
+  gridIds: GridId[] = ["single"]
 ) => {
   const delay = 6 * SPEEDS.find((s) => s.value === speed)!.value - 1;
 
@@ -18,9 +20,12 @@ export const createWall = (
             !isRowColEqual(row, col, endTile)
           ) {
             setTimeout(() => {
-              document.getElementById(
-                `${row}-${col}`
-              )!.className = `${WALL_TILE_STYLE} animate-wall`;
+              setTileClassName(
+                gridIds,
+                row,
+                col,
+                `${WALL_TILE_STYLE} animate-wall`
+              );
             }, delay * col);
           }
         }

@@ -25,8 +25,8 @@ export class MinHeap<T> {
     let idx = this.heap.length - 1;
     const element = this.heap[idx];
     while (idx > 0) {
-      let parentIdx = Math.floor((idx - 1) / 2);
-      let parent = this.heap[parentIdx];
+      const parentIdx = Math.floor((idx - 1) / 2);
+      const parent = this.heap[parentIdx];
       if (element.priority >= parent.priority) break;
       this.heap[parentIdx] = element;
       this.heap[idx] = parent;
@@ -38,9 +38,9 @@ export class MinHeap<T> {
     let idx = 0;
     const length = this.heap.length;
     const element = this.heap[0];
-    while (true) {
-      let leftIdx = 2 * idx + 1;
-      let rightIdx = 2 * idx + 2;
+    while (idx < length) {
+      const leftIdx = 2 * idx + 1;
+      const rightIdx = 2 * idx + 2;
       let swap = null;
       if (leftIdx < length && this.heap[leftIdx].priority < element.priority) {
         swap = leftIdx;

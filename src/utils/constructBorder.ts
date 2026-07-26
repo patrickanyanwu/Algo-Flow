@@ -1,11 +1,13 @@
 import { MAX_COLS, MAX_ROWS, SLEEP_TIME, WALL_TILE_STYLE } from "./constants";
 import { isEqual, sleep } from "./helpers";
-import { GridType, TileType } from "./types";
+import { getTileElement } from "./tileDom";
+import { GridId, GridType, TileType } from "./types";
 
 export async function constructBorder(
   grid: GridType,
   startTile: TileType,
-  endTile: TileType
+  endTile: TileType,
+  gridIds: GridId[] = ["single"]
 ) {
   const shape = [
     { row: 0, col: 1 },
@@ -34,13 +36,15 @@ export async function constructBorder(
         !isEqual(grid[row][col], endTile)
       ) {
         grid[row][col].isWall = true;
-        const tileElement = document.getElementById(`${row}-${col}`);
-        if (tileElement) {
-          tileElement.classList.add(
-            ...WALL_TILE_STYLE.split(" "),
-            "animate-wall"
-          );
-        }
+        gridIds.forEach((gridId) => {
+          const tileElement = getTileElement(gridId, row, col);
+          if (tileElement) {
+            tileElement.classList.add(
+              ...WALL_TILE_STYLE.split(" "),
+              "animate-wall"
+            );
+          }
+        });
         await sleep(SLEEP_TIME);
       }
     }

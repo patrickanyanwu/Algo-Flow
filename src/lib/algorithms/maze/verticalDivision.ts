@@ -1,6 +1,7 @@
 import { SPEEDS, WALL_TILE_STYLE } from "../../../utils/constants";
 import { getRandInt, isEqual, sleep } from "../../../utils/helpers";
-import { GridType, SpeedType, TileType } from "../../../utils/types";
+import { setTileClassName } from "../../../utils/tileDom";
+import { GridId, GridType, SpeedType, TileType } from "../../../utils/types";
 import recursiveDivision from "./recursiveDivision";
 
 export async function verticalDivision({
@@ -13,6 +14,7 @@ export async function verticalDivision({
   width,
   setIsDisabled,
   speed,
+  gridIds,
 }: {
   grid: GridType;
   startTile: TileType;
@@ -23,6 +25,7 @@ export async function verticalDivision({
   width: number;
   setIsDisabled: (disabled: boolean) => void;
   speed: SpeedType;
+  gridIds: GridId[];
 }) {
   const makeWallAt = col + getRandInt(0, width - 1) * 2 + 1; // Determine the column to place the wall
   const makePassageAt = row + getRandInt(0, height) * 2; // Determine the row to leave a passage
@@ -36,9 +39,12 @@ export async function verticalDivision({
       ) {
         grid[row + i][makeWallAt].isWall = true; // Set the current tile as a wall
 
-        document.getElementById(
-          `${row + i}-${makeWallAt}`
-        )!.className = `${WALL_TILE_STYLE} animate-wall`; // Add wall style and animation
+        setTileClassName(
+          gridIds,
+          row + i,
+          makeWallAt,
+          `${WALL_TILE_STYLE} animate-wall`
+        ); // Add wall style and animation
         await sleep(10 * SPEEDS.find((s) => s.value === speed)!.value - 5); // Wait for animation
       }
     }
@@ -55,6 +61,7 @@ export async function verticalDivision({
     width: (makeWallAt - col + 1) / 2,
     setIsDisabled,
     speed,
+    gridIds,
   });
   await recursiveDivision({
     grid,
@@ -66,5 +73,6 @@ export async function verticalDivision({
     width: width - (makeWallAt - col + 1) / 2,
     setIsDisabled,
     speed,
+    gridIds,
   });
 }

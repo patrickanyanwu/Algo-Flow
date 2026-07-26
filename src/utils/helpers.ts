@@ -27,6 +27,26 @@ export const createGrid = (startTile: TileType, endTile: TileType) => {
   return grid;
 };
 
+export const cloneGridForRun = (
+  baseGrid: GridType,
+  startTile: TileType,
+  endTile: TileType
+) => {
+  return baseGrid.map((row) =>
+    row.map((tile) => ({
+      row: tile.row,
+      col: tile.col,
+      isEnd: tile.row === endTile.row && tile.col === endTile.col,
+      isWall: tile.isWall,
+      isPath: false,
+      distance: Infinity,
+      isStart: tile.row === startTile.row && tile.col === startTile.col,
+      isTraversed: false,
+      parent: null,
+    }))
+  );
+};
+
 export const checkIfStartOrEnd = (row: number, col: number) => {
   return (
     (row === 1 && col === 1) || (row === MAX_ROWS - 2 && col === MAX_COLS - 2)
@@ -34,7 +54,7 @@ export const checkIfStartOrEnd = (row: number, col: number) => {
 };
 
 export const createNewGrid = (grid: GridType, row: number, col: number) => {
-  const newGrid = grid.slice();
+  const newGrid = grid.map((currentRow) => currentRow.slice());
   const newTile = {
     ...newGrid[row][col],
     isWall: !newGrid[row][col].isWall,
