@@ -4,6 +4,13 @@ export interface AlgorithmSelectType {
   value: AlgorithmType;
 }
 
+export type VisualizationMode = "SINGLE" | "COMPARE";
+
+export interface VisualizationModeSelectType {
+  name: string;
+  value: VisualizationMode;
+}
+
 export type MazeType = "NONE" | "BINARY_TREE" | "RECURSIVE_DIVISION" | "RANDOM";
 
 export interface MazeSelectType {
@@ -30,4 +37,18 @@ export type SpeedType = 2 | 1 | 0.5;
 export interface SpeedSelectType {
   name: string;
   value: SpeedType;
+}
+
+export type GridId = "single" | "left" | "right";
+
+export interface AlgorithmMetadata {
+  guaranteesShortestPath: boolean;
+}
+
+export interface ComparisonStats {
+  algorithm: AlgorithmType;
+  visitedTiles: number;
+  pathLength: number;
+  reachedTarget: boolean;
+  guaranteesShortestPath: boolean;
 }

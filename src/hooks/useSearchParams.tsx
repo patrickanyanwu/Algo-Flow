@@ -4,10 +4,6 @@ export function useSearchParams() {
   const [searchParams, setSearchParams] = useRouterSearchParams();
 
   const get = (key: string) => {
-    const value = searchParams.get(key);
-    if (value === null) {
-      return "NONE";
-    }
     return searchParams.get(key);
   };
 

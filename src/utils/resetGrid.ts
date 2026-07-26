@@ -4,18 +4,24 @@ import {
   MAX_ROWS,
   START_TILE_CONFIGURATION,
   TILE_STYLE,
+  WALL_TILE_STYLE,
 } from "./constants";
 import { isEqual } from "./helpers";
-import { GridType, TileType } from "./types";
+import { getTileElement } from "./tileDom";
+import { GridId, GridType, TileType } from "./types";
 
 export const resetGrid = ({
   grid,
   startTile = START_TILE_CONFIGURATION,
   endTile = END_TILE_CONFIGURATION,
+  gridIds = ["single"],
+  keepWalls = false,
 }: {
   grid: GridType;
   startTile?: TileType;
   endTile?: TileType;
+  gridIds?: GridId[];
+  keepWalls?: boolean;
 }) => {
   for (let row = 0; row < MAX_ROWS; row++) {
     for (let col = 0; col < MAX_COLS; col++) {
@@ -24,22 +30,24 @@ export const resetGrid = ({
       tile.isTraversed = false;
       tile.isPath = false;
       tile.parent = null;
-      tile.isWall = false;
+      tile.isWall = keepWalls ? tile.isWall : false;
 
       if (!isEqual(startTile, tile) && !isEqual(endTile, tile)) {
-        const tileElement = document.getElementById(`${tile.row}-${tile.col}`);
+        gridIds.forEach((gridId) => {
+          const tileElement = getTileElement(gridId, tile.row, tile.col);
 
-        if (tileElement) {
-          tileElement.className = TILE_STYLE;
-        }
+          if (tileElement) {
+            tileElement.className = tile.isWall ? WALL_TILE_STYLE : TILE_STYLE;
+          }
 
-        if (tile.row === MAX_ROWS - 1) {
-          tileElement?.classList.add("border-b");
-        }
+          if (tile.row === MAX_ROWS - 1) {
+            tileElement?.classList.add("border-b");
+          }
 
-        if (tile.col === 0) {
-          tileElement?.classList.add("border-l");
-        }
+          if (tile.col === 0) {
+            tileElement?.classList.add("border-l");
+          }
+        });
       }
     }
   }

@@ -8,6 +8,8 @@ import {
   TRAVERSED_TILE_STYLE,
   WALL_TILE_STYLE,
 } from "../utils/constants";
+import { getTileId } from "../utils/tileDom";
+import { GridId } from "../utils/types";
 
 interface MouseFunction {
   (row: number, col: number): void;
@@ -16,6 +18,7 @@ interface MouseFunction {
 export function Tile({
   row,
   col,
+  gridId,
   isStart,
   isEnd,
   isTraversed,
@@ -27,6 +30,7 @@ export function Tile({
 }: {
   row: number;
   col: number;
+  gridId: GridId;
   isStart: boolean;
   isEnd: boolean;
   isTraversed: boolean;
@@ -59,7 +63,7 @@ export function Tile({
   return (
     <div
       className={twMerge(tileTyleStyle, borderStyle, edgeStyle)}
-      id={`${row}-${col}`}
+      id={getTileId(gridId, row, col)}
       onMouseDown={() => handleMouseDown(row, col)}
       onMouseUp={() => handleMouseUp(row, col)}
       onMouseEnter={() => handleMouseEnter(row, col)}

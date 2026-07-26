@@ -2,16 +2,17 @@ import { MAX_COLS, MAX_ROWS } from "../../../utils/constants";
 import { createWall } from "../../../utils/createWall";
 import { destroyWall } from "../../../utils/destroyWall";
 import { getRandInt, isEqual, sleep } from "../../../utils/helpers";
-import { GridType, SpeedType, TileType } from "../../../utils/types";
+import { GridId, GridType, SpeedType, TileType } from "../../../utils/types";
 
 export const binaryTree = async (
   grid: GridType,
   startTile: TileType,
   endTile: TileType,
   setIsDisabled: (disabled: boolean) => void,
-  speed: SpeedType
+  speed: SpeedType,
+  gridIds: GridId[] = ["single"]
 ) => {
-  createWall(startTile, endTile, speed); // Make initial wall setup
+  createWall(startTile, endTile, speed, gridIds); // Make initial wall setup
   await sleep(MAX_ROWS * MAX_COLS); // Wait for the wall setup to complete
 
   for (const row of grid) {
@@ -37,13 +38,13 @@ export const binaryTree = async (
         continue;
       } else if (r === MAX_ROWS - 2) {
         // If it's the last row, destroy a wall to the right
-        await destroyWall(grid, r, c, 1, speed);
+        await destroyWall(grid, r, c, 1, speed, gridIds);
       } else if (c === MAX_COLS - 2) {
         // If it's the last column, destroy a wall below
-        await destroyWall(grid, r, c, 0, speed);
+        await destroyWall(grid, r, c, 0, speed, gridIds);
       } else {
         // Otherwise, randomly destroy a wall to the right or below
-        await destroyWall(grid, r, c, getRandInt(0, 2), speed);
+        await destroyWall(grid, r, c, getRandInt(0, 2), speed, gridIds);
       }
     }
   }

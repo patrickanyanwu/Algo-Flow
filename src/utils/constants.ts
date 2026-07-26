@@ -1,4 +1,11 @@
-import { AlgorithmSelectType, MazeSelectType, SpeedSelectType } from "./types";
+import {
+  AlgorithmMetadata,
+  AlgorithmSelectType,
+  AlgorithmType,
+  MazeSelectType,
+  SpeedSelectType,
+  VisualizationModeSelectType,
+} from "./types";
 
 export const MAX_ROWS = 39;
 export const MAX_COLS = 49;
@@ -44,13 +51,26 @@ export const MAZES: MazeSelectType[] = [
 
 export const MAZE_NAMES = MAZES.map((maze) => maze.value);
 
+export const VISUALIZATION_MODES: VisualizationModeSelectType[] = [
+  { name: "Single", value: "SINGLE" },
+  { name: "Compare", value: "COMPARE" },
+];
+
 export const PATHFINDING_ALGORITHMS: AlgorithmSelectType[] = [
   { name: "Dijkstra", value: "DIJKSTRA" },
   { name: "A-Star", value: "A_STAR" },
   { name: "Greedy Best First Search", value: "GREEDY" },
-  { name: "Breath First Search", value: "BFS" },
-  { name: "Depth First Search", value: "DFS" }
+  { name: "Breadth First Search", value: "BFS" },
+  { name: "Depth First Search", value: "DFS" },
 ];
+
+export const ALGORITHM_METADATA: Record<AlgorithmType, AlgorithmMetadata> = {
+  DIJKSTRA: { guaranteesShortestPath: true },
+  A_STAR: { guaranteesShortestPath: true },
+  BFS: { guaranteesShortestPath: true },
+  DFS: { guaranteesShortestPath: false },
+  GREEDY: { guaranteesShortestPath: false },
+};
 
 export const SPEEDS: SpeedSelectType[] = [
   { name: "Slow", value: 2 },
