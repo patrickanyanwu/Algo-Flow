@@ -6,7 +6,7 @@
 
 ## 🌐 Try it out!
 
-<a href="https://algoflow-patricka.netlify.app/" target="_blank" rel="noopener noreferrer">Try it now</a>
+<a href="https://algoflowio.netlify.app/" target="_blank" rel="noopener noreferrer">Try it now</a>
 
 ---
 

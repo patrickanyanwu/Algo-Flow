@@ -1,9 +1,11 @@
 import { ReactNode, createContext, useState } from "react";
 import {
   AlgorithmType,
-  ComparisonStats,
+  AlgorithmRunStats,
   GridType,
   MazeType,
+  RunMode,
+  StepSession,
   VisualizationMode,
 } from "../utils/types";
 import { cloneGridForRun, createGrid } from "../utils/helpers";
@@ -22,16 +24,24 @@ interface PathfindingContextInterface {
   setComparisonAlgorithm: (algorithm: AlgorithmType) => void;
   maze: MazeType;
   setMaze: (maze: MazeType) => void;
+  runMode: RunMode;
+  setRunMode: (runMode: RunMode) => void;
   grid: GridType;
   setGrid: (grid: GridType) => void;
+  stepBaseGrid: GridType | null;
+  setStepBaseGrid: (grid: GridType | null) => void;
+  stepSession: StepSession | null;
+  setStepSession: (session: StepSession | null) => void;
+  singleStats: AlgorithmRunStats | null;
+  setSingleStats: (stats: AlgorithmRunStats | null) => void;
   comparisonGridA: GridType;
   setComparisonGridA: (grid: GridType) => void;
   comparisonGridB: GridType;
   setComparisonGridB: (grid: GridType) => void;
-  comparisonStatsA: ComparisonStats | null;
-  setComparisonStatsA: (stats: ComparisonStats | null) => void;
-  comparisonStatsB: ComparisonStats | null;
-  setComparisonStatsB: (stats: ComparisonStats | null) => void;
+  comparisonStatsA: AlgorithmRunStats | null;
+  setComparisonStatsA: (stats: AlgorithmRunStats | null) => void;
+  comparisonStatsB: AlgorithmRunStats | null;
+  setComparisonStatsB: (stats: AlgorithmRunStats | null) => void;
   isGraphVisualized: boolean;
   setIsGraphVisualized: (isGraphVisualized: boolean) => void;
 }
@@ -52,17 +62,24 @@ export const PathfindingProvider = ({ children }: { children: ReactNode }) => {
   const [comparisonAlgorithm, setComparisonAlgorithm] =
     useState<AlgorithmType>((get("comparisonAlgorithm") as AlgorithmType) || "A_STAR");
   const [maze, setMaze] = useState<MazeType>(get("maze") as MazeType || "NONE");
+  const [runMode, setRunMode] = useState<RunMode>(
+    (get("runMode") as RunMode) || "ANIMATE"
+  );
   const [grid, setGrid] = useState<GridType>(initialGrid);
+  const [stepBaseGrid, setStepBaseGrid] = useState<GridType | null>(null);
+  const [stepSession, setStepSession] = useState<StepSession | null>(null);
   const [comparisonGridA, setComparisonGridA] = useState<GridType>(
     cloneGridForRun(initialGrid, START_TILE_CONFIGURATION, END_TILE_CONFIGURATION)
   );
   const [comparisonGridB, setComparisonGridB] = useState<GridType>(
     cloneGridForRun(initialGrid, START_TILE_CONFIGURATION, END_TILE_CONFIGURATION)
   );
+  const [singleStats, setSingleStats] =
+    useState<AlgorithmRunStats | null>(null);
   const [comparisonStatsA, setComparisonStatsA] =
-    useState<ComparisonStats | null>(null);
+    useState<AlgorithmRunStats | null>(null);
   const [comparisonStatsB, setComparisonStatsB] =
-    useState<ComparisonStats | null>(null);
+    useState<AlgorithmRunStats | null>(null);
   const [isGraphVisualized, setIsGraphVisualized] = useState<boolean>(false);
 
   return (
@@ -88,8 +105,19 @@ export const PathfindingProvider = ({ children }: { children: ReactNode }) => {
           setMaze(maze);
           set("maze", maze);
         },
+        runMode,
+        setRunMode: (runMode: RunMode) => {
+          setRunMode(runMode);
+          set("runMode", runMode);
+        },
         grid,
         setGrid,
+        stepBaseGrid,
+        setStepBaseGrid,
+        stepSession,
+        setStepSession,
+        singleStats,
+        setSingleStats,
         comparisonGridA,
         setComparisonGridA,
         comparisonGridB,

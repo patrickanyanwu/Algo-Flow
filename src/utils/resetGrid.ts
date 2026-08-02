@@ -29,6 +29,8 @@ export const resetGrid = ({
       tile.distance = Infinity;
       tile.isTraversed = false;
       tile.isPath = false;
+      tile.isCurrent = false;
+      tile.isFrontier = false;
       tile.parent = null;
       tile.isWall = keepWalls ? tile.isWall : false;
 

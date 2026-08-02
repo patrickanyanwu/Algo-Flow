@@ -1,6 +1,8 @@
 import { twMerge } from "tailwind-merge";
 import {
+  CURRENT_TILE_STYLE,
   END_TILE_STYLE,
+  FRONTIER_TILE_STYLE,
   MAX_ROWS,
   PATH_TILE_STYLE,
   START_TILE_STYLE,
@@ -24,6 +26,8 @@ export function Tile({
   isTraversed,
   isWall,
   isPath,
+  isCurrent,
+  isFrontier,
   handleMouseDown,
   handleMouseUp,
   handleMouseEnter,
@@ -36,6 +40,8 @@ export function Tile({
   isTraversed: boolean;
   isWall: boolean;
   isPath: boolean;
+  isCurrent: boolean;
+  isFrontier: boolean;
   handleMouseDown: MouseFunction;
   handleMouseUp: MouseFunction;
   handleMouseEnter: MouseFunction;
@@ -48,8 +54,12 @@ export function Tile({
     tileTyleStyle = END_TILE_STYLE;
   } else if (isWall) {
     tileTyleStyle = WALL_TILE_STYLE;
+  } else if (isCurrent) {
+    tileTyleStyle = CURRENT_TILE_STYLE;
   } else if (isPath) {
     tileTyleStyle = PATH_TILE_STYLE;
+  } else if (isFrontier) {
+    tileTyleStyle = FRONTIER_TILE_STYLE;
   } else if (isTraversed) {
     tileTyleStyle = TRAVERSED_TILE_STYLE;
   } else {

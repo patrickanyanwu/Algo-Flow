@@ -11,6 +11,13 @@ export interface VisualizationModeSelectType {
   value: VisualizationMode;
 }
 
+export type RunMode = "ANIMATE" | "STEP";
+
+export interface RunModeSelectType {
+  name: string;
+  value: RunMode;
+}
+
 export type MazeType = "NONE" | "BINARY_TREE" | "RECURSIVE_DIVISION" | "RANDOM";
 
 export interface MazeSelectType {
@@ -24,6 +31,8 @@ export type TileType = {
   isEnd: boolean;
   isWall: boolean;
   isPath: boolean;
+  isCurrent: boolean;
+  isFrontier: boolean;
   distance: number;
   isTraversed: boolean;
   isStart: boolean;
@@ -43,12 +52,35 @@ export type GridId = "single" | "left" | "right";
 
 export interface AlgorithmMetadata {
   guaranteesShortestPath: boolean;
+  timeComplexity: string;
+  spaceComplexity: string;
+  dataStructure: string;
+  explanation: string;
 }
 
-export interface ComparisonStats {
+export interface AlgorithmRunStats {
   algorithm: AlgorithmType;
   visitedTiles: number;
   pathLength: number;
   reachedTarget: boolean;
   guaranteesShortestPath: boolean;
+  timeComplexity: string;
+  spaceComplexity: string;
+}
+
+export type AlgorithmStepPhase = "searching" | "path";
+
+export interface AlgorithmStep {
+  currentTile: TileType | null;
+  visitedTiles: TileType[];
+  frontierTiles: TileType[];
+  pathTiles: TileType[];
+  phase: AlgorithmStepPhase;
+  message: string;
+}
+
+export interface StepSession {
+  algorithm: AlgorithmType;
+  steps: AlgorithmStep[];
+  currentStepIndex: number;
 }

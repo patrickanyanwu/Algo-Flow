@@ -3,6 +3,7 @@ import {
   AlgorithmSelectType,
   AlgorithmType,
   MazeSelectType,
+  RunModeSelectType,
   SpeedSelectType,
   VisualizationModeSelectType,
 } from "./types";
@@ -16,6 +17,8 @@ export const START_TILE_CONFIGURATION = {
   isEnd: false,
   isWall: false,
   isPath: false,
+  isCurrent: false,
+  isFrontier: false,
   distance: 0,
   isStart: false,
   isTraversed: false,
@@ -28,6 +31,8 @@ export const END_TILE_CONFIGURATION = {
   isEnd: false,
   isWall: false,
   isPath: false,
+  isCurrent: false,
+  isFrontier: false,
   distance: 0,
   isStart: false,
   isTraversed: false,
@@ -41,6 +46,8 @@ export const START_TILE_STYLE = TILE_STYLE + " bg-green-500";
 export const END_TILE_STYLE = TILE_STYLE + " bg-red-600";
 export const WALL_TILE_STYLE = TILE_STYLE + " bg-gray-200";
 export const PATH_TILE_STYLE = TILE_STYLE + " bg-green-600";
+export const FRONTIER_TILE_STYLE = TILE_STYLE + " bg-violet-500";
+export const CURRENT_TILE_STYLE = TILE_STYLE + " bg-yellow-300";
 
 export const MAZES: MazeSelectType[] = [
   { name: "No Maze", value: "NONE" },
@@ -56,6 +63,11 @@ export const VISUALIZATION_MODES: VisualizationModeSelectType[] = [
   { name: "Compare", value: "COMPARE" },
 ];
 
+export const RUN_MODES: RunModeSelectType[] = [
+  { name: "Animate", value: "ANIMATE" },
+  { name: "Step", value: "STEP" },
+];
+
 export const PATHFINDING_ALGORITHMS: AlgorithmSelectType[] = [
   { name: "Dijkstra", value: "DIJKSTRA" },
   { name: "A-Star", value: "A_STAR" },
@@ -65,11 +77,46 @@ export const PATHFINDING_ALGORITHMS: AlgorithmSelectType[] = [
 ];
 
 export const ALGORITHM_METADATA: Record<AlgorithmType, AlgorithmMetadata> = {
-  DIJKSTRA: { guaranteesShortestPath: true },
-  A_STAR: { guaranteesShortestPath: true },
-  BFS: { guaranteesShortestPath: true },
-  DFS: { guaranteesShortestPath: false },
-  GREEDY: { guaranteesShortestPath: false },
+  DIJKSTRA: {
+    guaranteesShortestPath: true,
+    timeComplexity: "O((V + E) log V)",
+    spaceComplexity: "O(V)",
+    dataStructure: "Priority queue",
+    explanation:
+      "Dijkstra uses a priority queue to always expand the closest known tile first. Each neighbor gets a distance from the start, and shorter routes replace longer ones.",
+  },
+  A_STAR: {
+    guaranteesShortestPath: true,
+    timeComplexity: "O((V + E) log V)",
+    spaceComplexity: "O(V)",
+    dataStructure: "Priority queue + heuristic",
+    explanation:
+      "A* uses a priority queue plus a Manhattan-distance heuristic. It combines the distance already traveled with an estimate to the target, so it usually searches toward the goal while preserving shortest-path correctness here.",
+  },
+  BFS: {
+    guaranteesShortestPath: true,
+    timeComplexity: "O(V + E)",
+    spaceComplexity: "O(V)",
+    dataStructure: "Queue",
+    explanation:
+      "Breadth-first search uses a queue to explore tiles in waves from the start. It checks every tile at the current distance before moving farther away.",
+  },
+  DFS: {
+    guaranteesShortestPath: false,
+    timeComplexity: "O(V + E)",
+    spaceComplexity: "O(V)",
+    dataStructure: "Stack",
+    explanation:
+      "Depth-first search uses a stack to follow one branch as far as it can before backtracking. It can reach the target quickly, but the route may not be shortest.",
+  },
+  GREEDY: {
+    guaranteesShortestPath: false,
+    timeComplexity: "O((V + E) log V)",
+    spaceComplexity: "O(V)",
+    dataStructure: "Heuristic priority queue",
+    explanation:
+      "Greedy best-first search uses a heuristic priority queue to choose the tile that appears closest to the target. It can move fast, but it ignores the cost already paid.",
+  },
 };
 
 export const SPEEDS: SpeedSelectType[] = [
