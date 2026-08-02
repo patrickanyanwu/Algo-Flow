@@ -72,7 +72,12 @@ export function Tile({
 
   return (
     <div
-      className={twMerge(tileTyleStyle, borderStyle, edgeStyle)}
+      className={twMerge(
+        tileTyleStyle,
+        borderStyle,
+        edgeStyle,
+        (isStart || isEnd) && "cursor-grab active:cursor-grabbing"
+      )}
       id={getTileId(gridId, row, col)}
       onMouseDown={() => handleMouseDown(row, col)}
       onMouseUp={() => handleMouseUp(row, col)}

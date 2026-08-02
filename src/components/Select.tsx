@@ -14,13 +14,13 @@ export function Select({
   isDisabled?: boolean;
 }) {
   return (
-    <div className="flex flex-col items-start gap-1">
+    <div className="flex w-full min-w-0 flex-col items-start gap-1 sm:w-auto">
       <label className="text-xs text-gray-300 ml-1" htmlFor={label}>
         {label}
       </label>
       <select
         disabled={isDisabled}
-        className="bg-gray-700 disabled:pointer-events-none rounded-md cursor-pointer hover:bg-gray-800 transition ease-in active:ring-0 active:border-0 p-2 min-w-[200px] sm:min-w-full"
+        className="w-full min-w-0 max-w-[calc(100vw-2rem)] cursor-pointer rounded-md bg-gray-700 p-2 transition ease-in hover:bg-gray-800 active:border-0 active:ring-0 disabled:pointer-events-none sm:w-auto sm:min-w-[10rem]"
         id={label}
         value={value}
         onChange={onChange}

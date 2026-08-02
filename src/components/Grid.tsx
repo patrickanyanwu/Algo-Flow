@@ -2,8 +2,14 @@ import { twMerge } from "tailwind-merge";
 import { MAX_COLS, MAX_ROWS } from "../utils/constants";
 import { Tile } from "./Tile";
 import { MutableRefObject, useState } from "react";
-import { checkIfStartOrEnd, createNewGrid } from "../utils/helpers";
+import {
+  checkIfStartOrEnd,
+  createNewGrid,
+  moveSpecialTile,
+} from "../utils/helpers";
 import { GridId, GridType } from "../utils/types";
+
+type DraggedSpecialTile = "start" | "end" | null;
 
 export function Grid({
   isVisualizationRunningRef,
@@ -21,13 +27,24 @@ export function Grid({
   isDisabled?: boolean;
 }) {
   const [isMouseDown, setIsMouseDown] = useState(false);
+  const [draggedSpecialTile, setDraggedSpecialTile] =
+    useState<DraggedSpecialTile>(null);
 
   const handleMouseDown = (row: number, col: number) => {
-    if (
-      isDisabled ||
-      isVisualizationRunningRef.current ||
-      checkIfStartOrEnd(row, col)
-    ) {
+    if (isDisabled || isVisualizationRunningRef.current) {
+      return;
+    }
+
+    const tile = grid[row][col];
+    if (tile.isStart) {
+      setIsMouseDown(true);
+      setDraggedSpecialTile("start");
+      return;
+    }
+
+    if (tile.isEnd) {
+      setIsMouseDown(true);
+      setDraggedSpecialTile("end");
       return;
     }
 
@@ -36,28 +53,52 @@ export function Grid({
     onGridChange(newGrid, row, col);
   };
 
-  const handleMouseUp = (row: number, col: number) => {
-    if (
-      isDisabled ||
-      isVisualizationRunningRef.current ||
-      checkIfStartOrEnd(row, col)
-    ) {
+  const handleMouseUp = () => {
+    if (isDisabled || isVisualizationRunningRef.current) {
       return;
     }
 
     setIsMouseDown(false);
+    setDraggedSpecialTile(null);
   };
 
   const handleMouseEnter = (row: number, col: number) => {
-    if (
-      isDisabled ||
-      isVisualizationRunningRef.current ||
-      checkIfStartOrEnd(row, col)
-    ) {
+    if (isDisabled || isVisualizationRunningRef.current) {
+      return;
+    }
+
+    if (isMouseDown && draggedSpecialTile) {
+      const currentSpecialTile = grid
+        .flat()
+        .find((tile) =>
+          draggedSpecialTile === "start" ? tile.isStart : tile.isEnd
+        );
+
+      if (!currentSpecialTile || checkIfStartOrEnd(grid[row][col])) {
+        return;
+      }
+
+      const movedGrid = moveSpecialTile({
+        grid,
+        fromTile: currentSpecialTile,
+        toRow: row,
+        toCol: col,
+        tileType: draggedSpecialTile,
+      });
+
+      if (movedGrid === grid) {
+        return;
+      }
+
+      onGridChange(movedGrid, row, col);
       return;
     }
 
     if (isMouseDown) {
+      if (checkIfStartOrEnd(grid[row][col])) {
+        return;
+      }
+
       const newGrid = createNewGrid(grid, row, col);
       onGridChange(newGrid, row, col);
     }
@@ -65,6 +106,10 @@ export function Grid({
 
   return (
     <div
+      onMouseLeave={() => {
+        setIsMouseDown(false);
+        setDraggedSpecialTile(null);
+      }}
       className={twMerge(
         "flex items-center flex-col justify-center border-sky-300",
         isCompact
@@ -106,7 +151,7 @@ export function Grid({
                 isTraversed={isTraversed}
                 isWall={isWall}
                 handleMouseDown={() => handleMouseDown(row, col)}
-                handleMouseUp={() => handleMouseUp(row, col)}
+                handleMouseUp={handleMouseUp}
                 handleMouseEnter={() => handleMouseEnter(row, col)}
               />
             );
