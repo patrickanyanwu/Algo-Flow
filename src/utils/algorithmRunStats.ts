@@ -1,8 +1,8 @@
 import { ALGORITHM_METADATA } from "./constants";
 import { isEqual } from "./helpers";
-import { AlgorithmType, ComparisonStats, TileType } from "./types";
+import { AlgorithmRunStats, AlgorithmType, TileType } from "./types";
 
-export const createComparisonStats = ({
+export const createAlgorithmRunStats = ({
   algorithm,
   traversedTiles,
   path,
@@ -12,7 +12,8 @@ export const createComparisonStats = ({
   traversedTiles: TileType[];
   path: TileType[];
   endTile: TileType;
-}): ComparisonStats => {
+}): AlgorithmRunStats => {
+  const metadata = ALGORITHM_METADATA[algorithm];
   const reachedTarget = traversedTiles.some((tile) => isEqual(tile, endTile));
 
   return {
@@ -20,6 +21,8 @@ export const createComparisonStats = ({
     visitedTiles: traversedTiles.length,
     pathLength: reachedTarget ? Math.max(path.length - 1, 0) : 0,
     reachedTarget,
-    guaranteesShortestPath: ALGORITHM_METADATA[algorithm].guaranteesShortestPath,
+    guaranteesShortestPath: metadata.guaranteesShortestPath,
+    timeComplexity: metadata.timeComplexity,
+    spaceComplexity: metadata.spaceComplexity,
   };
 };

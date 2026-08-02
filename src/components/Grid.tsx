@@ -10,16 +10,24 @@ export function Grid({
   grid,
   gridId,
   onGridChange,
+  isCompact = false,
+  isDisabled = false,
 }: {
   isVisualizationRunningRef: MutableRefObject<boolean>;
   grid: GridType;
   gridId: GridId;
   onGridChange: (grid: GridType, row: number, col: number) => void;
+  isCompact?: boolean;
+  isDisabled?: boolean;
 }) {
   const [isMouseDown, setIsMouseDown] = useState(false);
 
   const handleMouseDown = (row: number, col: number) => {
-    if (isVisualizationRunningRef.current || checkIfStartOrEnd(row, col)) {
+    if (
+      isDisabled ||
+      isVisualizationRunningRef.current ||
+      checkIfStartOrEnd(row, col)
+    ) {
       return;
     }
 
@@ -29,7 +37,11 @@ export function Grid({
   };
 
   const handleMouseUp = (row: number, col: number) => {
-    if (isVisualizationRunningRef.current || checkIfStartOrEnd(row, col)) {
+    if (
+      isDisabled ||
+      isVisualizationRunningRef.current ||
+      checkIfStartOrEnd(row, col)
+    ) {
       return;
     }
 
@@ -37,7 +49,11 @@ export function Grid({
   };
 
   const handleMouseEnter = (row: number, col: number) => {
-    if (isVisualizationRunningRef.current || checkIfStartOrEnd(row, col)) {
+    if (
+      isDisabled ||
+      isVisualizationRunningRef.current ||
+      checkIfStartOrEnd(row, col)
+    ) {
       return;
     }
 
@@ -50,23 +66,32 @@ export function Grid({
   return (
     <div
       className={twMerge(
-        // Base classes
-        "flex items-center flex-col justify-center border-sky-300 mt-6",
-        // Control Grid height
-        `lg:min-h-[${MAX_ROWS * 17}px]  md:min-h-[${
-          MAX_ROWS * 15
-        }px] xs:min-h-[${MAX_ROWS * 8}px] min-h-[${MAX_ROWS * 7}px]`,
-        // Controlling grid width
-        `lg:w-[${MAX_COLS * 17}px] md:w-[${MAX_COLS * 15}px] xs:w-[${
-          MAX_COLS * 8
-        }px] w-[${MAX_COLS * 7}px]`
+        "flex items-center flex-col justify-center border-sky-300",
+        isCompact
+          ? "lg:[&>div>div]:h-[15px] lg:[&>div>div]:w-[15px] md:[&>div>div]:h-[14px] md:[&>div>div]:w-[14px] lg:min-h-[585px] lg:w-[735px] md:min-h-[546px] md:w-[686px]"
+          : `lg:min-h-[${MAX_ROWS * 17}px] md:min-h-[${
+              MAX_ROWS * 15
+            }px] xs:min-h-[${MAX_ROWS * 8}px] min-h-[${
+              MAX_ROWS * 7
+            }px] lg:w-[${MAX_COLS * 17}px] md:w-[${
+              MAX_COLS * 15
+            }px] xs:w-[${MAX_COLS * 8}px] w-[${MAX_COLS * 7}px]`
       )}
     >
       {grid.map((r, rowIndex) => (
         <div key={rowIndex} className="flex">
           {r.map((tile, tileIndex) => {
-            const { row, col, isEnd, isStart, isPath, isTraversed, isWall } =
-              tile;
+            const {
+              row,
+              col,
+              isEnd,
+              isStart,
+              isPath,
+              isTraversed,
+              isWall,
+              isCurrent,
+              isFrontier,
+            } = tile;
             return (
               <Tile
                 key={tileIndex}
@@ -76,6 +101,8 @@ export function Grid({
                 isEnd={isEnd}
                 isStart={isStart}
                 isPath={isPath}
+                isCurrent={isCurrent}
+                isFrontier={isFrontier}
                 isTraversed={isTraversed}
                 isWall={isWall}
                 handleMouseDown={() => handleMouseDown(row, col)}
