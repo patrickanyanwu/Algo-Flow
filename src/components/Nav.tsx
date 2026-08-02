@@ -1,4 +1,4 @@
-import { MutableRefObject, useState } from "react";
+import { MutableRefObject, useEffect, useState } from "react";
 import { usePathfinding } from "../hooks/usePathfinding";
 import { useTile } from "../hooks/useTile";
 import {
@@ -28,11 +28,13 @@ import { createAlgorithmRunStats } from "../utils/algorithmRunStats";
 import { runPathfindingSteps } from "../utils/runPathfindingSteps";
 import { applyStepToGrid, clearStepGrid } from "../utils/stepGrid";
 import {
+  BsChatDots,
   BsFillPlayFill,
   BsSkipBackwardFill,
   BsSkipForwardFill,
 } from "react-icons/bs";
 import { GrPowerReset } from "react-icons/gr";
+import { FeedbackModal } from "./FeedbackModal";
 
 export function Nav({
   isVisualizationRunningRef,
@@ -40,6 +42,8 @@ export function Nav({
   isVisualizationRunningRef: MutableRefObject<boolean>;
 }) {
   const [isDisabled, setIsDisabled] = useState(false);
+  const [isFeedbackOpen, setIsFeedbackOpen] = useState(false);
+  const [showFeedbackSuccess, setShowFeedbackSuccess] = useState(false);
   const {
     mode,
     setMode,
@@ -412,13 +416,30 @@ export function Nav({
     clearComparisonStats();
   };
 
+  const handleFeedbackSuccess = () => {
+    setIsFeedbackOpen(false);
+    setShowFeedbackSuccess(true);
+  };
+
+  useEffect(() => {
+    if (!showFeedbackSuccess) {
+      return;
+    }
+
+    const timeoutId = window.setTimeout(() => {
+      setShowFeedbackSuccess(false);
+    }, 4000);
+
+    return () => window.clearTimeout(timeoutId);
+  }, [showFeedbackSuccess]);
+
   return (
-    <div className="flex items-center justify-center min-h-[4.5rem] border-b shadow-gray-600 sm:px-5 px-0">
-      <div className="flex items-center lg:justify-between justify-center w-full max-w-[86rem]">
-        <h1 className="lg:flex hidden w-[40%] text-2xl pl-1">
+    <div className="flex min-h-[4.5rem] items-center justify-center border-b px-0 shadow-gray-600 sm:px-5">
+      <div className="flex w-full max-w-[86rem] items-center justify-center lg:justify-between">
+        <h1 className="hidden shrink-0 pl-1 pr-4 text-2xl lg:flex">
           AlgoFlow
         </h1>
-        <div className="flex sm:items-end items-center justify-start sm:justify-between sm:flex-row flex-col sm:space-y-0 space-y-3 sm:py-0 py-4 sm:space-x-4">
+        <div className="flex flex-col items-center justify-start gap-3 py-4 sm:flex-row sm:flex-wrap sm:items-end sm:justify-end sm:py-0">
           <Select
             label="Mode"
             value={mode}
@@ -499,8 +520,29 @@ export function Nav({
               handlerRunVisualizer={handlerRunVisualizer}
             />
           )}
+          <button
+            type="button"
+            onClick={() => setIsFeedbackOpen(true)}
+            className="flex h-10 items-center justify-center gap-2 self-center rounded-md bg-gray-800 px-3 text-sm font-semibold text-gray-100 transition hover:bg-gray-700 focus:outline-none focus:ring focus:ring-sky-400/40 sm:self-end"
+          >
+            <BsChatDots className="h-4 w-4" />
+            Feedback
+          </button>
         </div>
       </div>
+      <FeedbackModal
+        isOpen={isFeedbackOpen}
+        onClose={() => setIsFeedbackOpen(false)}
+        onSuccess={handleFeedbackSuccess}
+      />
+      {showFeedbackSuccess ? (
+        <div
+          role="alert"
+          className="feedback-success-alert fixed top-4 z-[60] w-[calc(100%-2rem)] max-w-sm rounded-md border border-green-400/40 bg-green-500 px-4 py-3 text-center text-sm font-semibold text-white shadow-2xl"
+        >
+          Feedback sent successfully.
+        </div>
+      ) : null}
     </div>
   );
 }

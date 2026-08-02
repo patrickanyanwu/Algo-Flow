@@ -16,3 +16,97 @@
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
+
+@keyframes feedbackOverlayIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes feedbackModalIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.97);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes feedbackOverlayOut {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes feedbackModalOut {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+
+  to {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+}
+
+@keyframes feedbackSuccessAlert {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -10px) scale(0.98);
+  }
+
+  8%,
+  88% {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -8px) scale(0.98);
+  }
+}
+
+.feedback-overlay-enter {
+  animation: feedbackOverlayIn 160ms ease-out both;
+}
+
+.feedback-modal-enter {
+  animation: feedbackModalIn 180ms ease-out both;
+}
+
+.feedback-overlay-exit {
+  animation: feedbackOverlayOut 140ms ease-in both;
+}
+
+.feedback-modal-exit {
+  animation: feedbackModalOut 140ms ease-in both;
+}
+
+.feedback-success-alert {
+  left: 50%;
+  transform: translateX(-50%);
+  animation: feedbackSuccessAlert 4000ms ease-in-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .feedback-overlay-enter,
+  .feedback-modal-enter,
+  .feedback-overlay-exit,
+  .feedback-modal-exit,
+  .feedback-success-alert {
+    animation: none;
+  }
+}
