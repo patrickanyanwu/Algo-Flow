@@ -157,7 +157,9 @@ export function GuidesModal({
       >
         <div className="flex items-start justify-between gap-4 border-b border-gray-700 p-5">
           <div>
-            <p className="text-xs uppercase text-gray-400">Guides</p>
+            <p className="text-xs uppercase text-gray-400">
+              Guides
+            </p>
             <h2 id="guides-modal-title" className="text-xl font-semibold">
               Learn AlgoFlow
             </h2>
@@ -229,12 +231,17 @@ function ColorsTab() {
   return (
     <div className="grid gap-3 sm:grid-cols-2">
       {COLOR_GUIDES.map((item) => (
-        <div key={item.label} className="rounded bg-gray-800 p-3">
+        <div
+          key={item.label}
+          className="rounded bg-gray-800 p-3"
+        >
           <div className="flex items-center gap-2">
             <span
               className={`h-4 w-4 shrink-0 rounded-sm border border-sky-200 ${item.className}`}
             />
-            <p className="font-semibold text-gray-100">{item.label}</p>
+            <p className="font-semibold text-gray-100">
+              {item.label}
+            </p>
           </div>
           <p className="mt-2 text-sm leading-6 text-gray-300">
             {item.description}
@@ -267,7 +274,7 @@ function StatsTab() {
       items={[
         "Visited is how many tiles the algorithm checked.",
         "Path is the number of moves in the final route.",
-        "Target shows whether the target was reached or blocked.",
+        "Target shows whether the algorithm is still searching, reached the target, or found that it is blocked.",
         "Time complexity describes how work grows as the grid grows.",
         "Space complexity describes how memory usage grows.",
         "V means vertices, which are grid tiles here. E means edges, which are possible moves between neighboring tiles.",
@@ -301,11 +308,15 @@ function GuideSection({
 }) {
   return (
     <section>
-      <h3 className="text-lg font-semibold text-gray-100">{title}</h3>
+      <h3 className="text-lg font-semibold text-gray-100">
+        {title}
+      </h3>
       <div className="mt-4 grid gap-3">
         {items.map((item) => (
           <div key={item} className="rounded bg-gray-800 p-3">
-            <p className="text-sm leading-6 text-gray-200">{item}</p>
+            <p className="text-sm leading-6 text-gray-200">
+              {item}
+            </p>
           </div>
         ))}
       </div>

@@ -15,7 +15,7 @@ export function Select({
 }) {
   return (
     <div className="flex w-full min-w-0 flex-col items-start gap-1 sm:w-auto">
-      <label className="text-xs text-gray-300 ml-1" htmlFor={label}>
+      <label className="ml-1 text-xs text-gray-300" htmlFor={label}>
         {label}
       </label>
       <select

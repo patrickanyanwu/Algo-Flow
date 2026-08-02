@@ -104,7 +104,9 @@ export function AlgorithmExplanationModal({
       >
         <div className="flex items-start justify-between gap-4">
           <div>
-            <p className="text-xs uppercase text-gray-400">{label}</p>
+            <p className="text-xs uppercase text-gray-400">
+              {label}
+            </p>
             <h2
               id="algorithm-explanation-title"
               className="text-xl font-semibold"
@@ -124,7 +126,9 @@ export function AlgorithmExplanationModal({
 
         <div className="mt-5 grid gap-4">
           <section className="rounded-md bg-gray-800 p-4">
-            <p className="text-xs uppercase text-gray-400">How it works</p>
+            <p className="text-xs uppercase text-gray-400">
+              How it works
+            </p>
             <p className="mt-2 text-sm leading-6 text-gray-100">
               {metadata.explanation}
             </p>
