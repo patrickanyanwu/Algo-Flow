@@ -63,6 +63,7 @@ export interface AlgorithmRunStats {
   visitedTiles: number;
   pathLength: number;
   reachedTarget: boolean;
+  targetStatus?: "searching" | "reached" | "blocked";
   guaranteesShortestPath: boolean;
   timeComplexity: string;
   spaceComplexity: string;

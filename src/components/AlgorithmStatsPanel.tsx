@@ -30,12 +30,30 @@ export function AlgorithmStatsPanel({
     algorithm;
   const guaranteesShortestPath =
     stats?.guaranteesShortestPath ?? metadata.guaranteesShortestPath;
+  const targetStatus = stats
+    ? stats.targetStatus ?? (stats.reachedTarget ? "reached" : "blocked")
+    : null;
+  const targetValue =
+    targetStatus === "reached"
+      ? "Reached"
+      : targetStatus === "blocked"
+        ? "Blocked"
+        : targetStatus === "searching"
+          ? "Searching"
+          : "-";
+  const hasCompletedRun = Boolean(stats && targetStatus !== "searching");
+  const visitedValue =
+    hasCompletedRun && stats ? `${stats.visitedTiles} tiles` : "-";
+  const pathValue =
+    hasCompletedRun && stats ? `${stats.pathLength} tiles` : "-";
 
   return (
     <div className="w-full min-w-0 rounded-md border border-gray-700 bg-[#1b1d21] p-4 text-sm">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-xs uppercase text-gray-400">{label}</p>
+          <p className="text-xs uppercase text-gray-400">
+            {label}
+          </p>
           <div className="mt-0.5 flex flex-wrap items-center gap-2">
             <p className="min-w-0 break-words text-lg font-semibold leading-6 text-gray-100">
               {algorithmName}
@@ -58,11 +76,11 @@ export function AlgorithmStatsPanel({
         </div>
       </div>
       <div className="mt-3 grid min-w-0 grid-cols-2 gap-2 text-center sm:grid-cols-3 xl:grid-cols-5">
-        <StatTile label="Visited" value={stats ? stats.visitedTiles : "-"} />
-        <StatTile label="Path" value={stats ? stats.pathLength : "-"} />
+        <StatTile label="Visited" value={visitedValue} />
+        <StatTile label="Path" value={pathValue} />
         <StatTile
           label="Target"
-          value={stats ? (stats.reachedTarget ? "Reached" : "Blocked") : "-"}
+          value={targetValue}
         />
         <StatTile
           label="Time"

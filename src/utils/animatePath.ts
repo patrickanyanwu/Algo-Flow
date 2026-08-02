@@ -9,16 +9,39 @@ import { isEqual } from "./helpers";
 import { getTileElement } from "./tileDom";
 import { GridId, SpeedType, TileType } from "./types";
 
+const TRAVERSED_ANIMATION_DURATION_MS = 500;
+const PATH_ANIMATION_DURATION_MS = 1500;
+const ANIMATION_COMPLETION_BUFFER_MS = 100;
+
 export const getAnimationDuration = (
   traversedTilesCount: number,
   pathTilesCount: number,
   speed: SpeedType
 ) => {
   const speedMultiplier = SPEEDS.find((s) => s.value === speed)!.value;
+  const traversalDuration = SLEEP_TIME * traversedTilesCount * speedMultiplier;
+
+  if (pathTilesCount > 0) {
+    const lastPathTileStart =
+      traversalDuration +
+      EXTENDED_SLEEP_TIME * (pathTilesCount - 1) * speedMultiplier;
+
+    return (
+      lastPathTileStart +
+      PATH_ANIMATION_DURATION_MS +
+      ANIMATION_COMPLETION_BUFFER_MS
+    );
+  }
+
+  const lastTraversalTileStart =
+    traversedTilesCount > 0
+      ? SLEEP_TIME * (traversedTilesCount - 1) * speedMultiplier
+      : 0;
 
   return (
-    SLEEP_TIME * (traversedTilesCount + SLEEP_TIME * 2) +
-    EXTENDED_SLEEP_TIME * (pathTilesCount + 60) * speedMultiplier
+    lastTraversalTileStart +
+    TRAVERSED_ANIMATION_DURATION_MS +
+    ANIMATION_COMPLETION_BUFFER_MS
   );
 };
 

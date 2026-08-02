@@ -31,7 +31,7 @@ import { runMazeAlgorithm } from "../utils/runMazeAlgorithm";
 import { PlayButton } from "./PlayButton";
 import { runPathfindingAlgorithm } from "../utils/runPathfindingAlgorithm";
 import { animatePath, getAnimationDuration } from "../utils/animatePath";
-import { cloneGridForRun } from "../utils/helpers";
+import { cloneGridForRun, isEqual } from "../utils/helpers";
 import { createAlgorithmRunStats } from "../utils/algorithmRunStats";
 import { runPathfindingSteps } from "../utils/runPathfindingSteps";
 import { applyStepToGrid, clearStepGrid } from "../utils/stepGrid";
@@ -212,12 +212,21 @@ export function Nav({
         traversedTiles,
         path,
         endTile,
+        targetStatus: "searching",
       })
     );
     setIsDisabled(true);
     isVisualizationRunningRef.current = true;
     setTimeout(() => {
       setGrid(runGrid.slice());
+      setSingleStats(
+        createAlgorithmRunStats({
+          algorithm,
+          traversedTiles,
+          path,
+          endTile,
+        })
+      );
       setIsGraphVisualized(true);
       setIsDisabled(false);
       isVisualizationRunningRef.current = false;
@@ -263,6 +272,10 @@ export function Nav({
     }
 
     const step = stepSession.steps[stepIndex];
+    const isFinalStep = stepIndex === stepSession.steps.length - 1;
+    const hasReachedTarget = step.visitedTiles.some((tile) =>
+      isEqual(tile, endTile)
+    );
     setGrid(
       applyStepToGrid({
         baseGrid: stepBaseGrid,
@@ -277,10 +290,15 @@ export function Nav({
         traversedTiles: step.visitedTiles,
         path: step.pathTiles,
         endTile,
+        targetStatus: isFinalStep
+          ? hasReachedTarget
+            ? "reached"
+            : "blocked"
+          : "searching",
       })
     );
     setStepSession({ ...stepSession, currentStepIndex: stepIndex });
-    setIsGraphVisualized(stepIndex === stepSession.steps.length - 1);
+    setIsGraphVisualized(isFinalStep);
   };
 
   const handleResetStepMode = () => {
@@ -374,6 +392,7 @@ export function Nav({
         traversedTiles: resultA.traversedTiles,
         path: resultA.path,
         endTile,
+        targetStatus: "searching",
       })
     );
     setComparisonStatsB(
@@ -382,25 +401,47 @@ export function Nav({
         traversedTiles: resultB.traversedTiles,
         path: resultB.path,
         endTile,
+        targetStatus: "searching",
       })
     );
 
-    const duration = Math.max(
-      getAnimationDuration(
-        resultA.traversedTiles.length,
-        resultA.path.length,
-        speed
-      ),
-      getAnimationDuration(
-        resultB.traversedTiles.length,
-        resultB.path.length,
-        speed
-      )
+    const durationA = getAnimationDuration(
+      resultA.traversedTiles.length,
+      resultA.path.length,
+      speed
     );
+    const durationB = getAnimationDuration(
+      resultB.traversedTiles.length,
+      resultB.path.length,
+      speed
+    );
+    const duration = Math.max(durationA, durationB);
 
     setTimeout(() => {
       setComparisonGridA(runGridA.slice());
+      setComparisonStatsA(
+        createAlgorithmRunStats({
+          algorithm,
+          traversedTiles: resultA.traversedTiles,
+          path: resultA.path,
+          endTile,
+        })
+      );
+    }, durationA);
+
+    setTimeout(() => {
       setComparisonGridB(runGridB.slice());
+      setComparisonStatsB(
+        createAlgorithmRunStats({
+          algorithm: comparisonAlgorithm,
+          traversedTiles: resultB.traversedTiles,
+          path: resultB.path,
+          endTile,
+        })
+      );
+    }, durationB);
+
+    setTimeout(() => {
       setIsGraphVisualized(true);
       setIsDisabled(false);
       isVisualizationRunningRef.current = false;
@@ -494,7 +535,7 @@ export function Nav({
           ) : null}
           {mode === "SINGLE" ? (
             <Select
-              label="Run"
+              label="Run Mode"
               value={runMode}
               options={RUN_MODES}
               isDisabled={isDisabled}

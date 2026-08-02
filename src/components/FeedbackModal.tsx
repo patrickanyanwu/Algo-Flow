@@ -132,7 +132,9 @@ export function FeedbackModal({
       >
         <div className="flex items-start justify-between gap-4">
           <div>
-            <p className="text-xs uppercase text-gray-400">Feedback</p>
+            <p className="text-xs uppercase text-gray-400">
+              Feedback
+            </p>
             <h2 id="feedback-modal-title" className="text-xl font-semibold">
               Help improve AlgoFlow
             </h2>
@@ -150,7 +152,10 @@ export function FeedbackModal({
 
         <form className="mt-5 grid gap-4" onSubmit={handleSubmit}>
           <div className="grid gap-1.5">
-            <label htmlFor="feedback-topic" className="text-sm text-gray-200">
+            <label
+              htmlFor="feedback-topic"
+              className="text-sm text-gray-200"
+            >
               Topic
             </label>
             <select
@@ -177,7 +182,10 @@ export function FeedbackModal({
           </div>
 
           <div className="grid gap-1.5">
-            <label htmlFor="feedback-email" className="text-sm text-gray-200">
+            <label
+              htmlFor="feedback-email"
+              className="text-sm text-gray-200"
+            >
               Email
             </label>
             <input

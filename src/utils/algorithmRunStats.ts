@@ -7,11 +7,13 @@ export const createAlgorithmRunStats = ({
   traversedTiles,
   path,
   endTile,
+  targetStatus,
 }: {
   algorithm: AlgorithmType;
   traversedTiles: TileType[];
   path: TileType[];
   endTile: TileType;
+  targetStatus?: AlgorithmRunStats["targetStatus"];
 }): AlgorithmRunStats => {
   const metadata = ALGORITHM_METADATA[algorithm];
   const reachedTarget = traversedTiles.some((tile) => isEqual(tile, endTile));
@@ -21,6 +23,7 @@ export const createAlgorithmRunStats = ({
     visitedTiles: traversedTiles.length,
     pathLength: reachedTarget ? Math.max(path.length - 1, 0) : 0,
     reachedTarget,
+    targetStatus: targetStatus ?? (reachedTarget ? "reached" : "blocked"),
     guaranteesShortestPath: metadata.guaranteesShortestPath,
     timeComplexity: metadata.timeComplexity,
     spaceComplexity: metadata.spaceComplexity,
