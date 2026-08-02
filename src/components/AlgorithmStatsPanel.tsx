@@ -1,6 +1,15 @@
 import { ReactNode } from "react";
 import { ALGORITHM_METADATA, PATHFINDING_ALGORITHMS } from "../utils/constants";
 import { AlgorithmRunStats, AlgorithmType } from "../utils/types";
+import { Tooltip } from "./Tooltip";
+
+const COMPLEXITY_TOOLTIP = (
+  <span>
+    <strong>V</strong> is the number of vertices, which means grid tiles in
+    AlgoFlow. <strong>E</strong> is the number of edges, which means possible
+    moves between neighboring tiles.
+  </span>
+);
 
 export function AlgorithmStatsPanel({
   label,
@@ -23,16 +32,18 @@ export function AlgorithmStatsPanel({
     stats?.guaranteesShortestPath ?? metadata.guaranteesShortestPath;
 
   return (
-    <div className="w-full rounded-md border border-gray-700 bg-[#1b1d21] p-4 text-sm">
+    <div className="w-full min-w-0 rounded-md border border-gray-700 bg-[#1b1d21] p-4 text-sm">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
+        <div className="min-w-0">
           <p className="text-xs uppercase text-gray-400">{label}</p>
-          <p className="text-lg font-semibold leading-6 text-gray-100">
-            {algorithmName}
-          </p>
+          <div className="mt-0.5 flex flex-wrap items-center gap-2">
+            <p className="min-w-0 break-words text-lg font-semibold leading-6 text-gray-100">
+              {algorithmName}
+            </p>
+            {action}
+          </div>
         </div>
         <div className="flex flex-wrap items-center justify-end gap-2">
-          {action}
           <span
             className={
               guaranteesShortestPath
@@ -46,15 +57,23 @@ export function AlgorithmStatsPanel({
           </span>
         </div>
       </div>
-      <div className="mt-3 grid grid-cols-2 gap-2 text-center sm:grid-cols-3 xl:grid-cols-5">
+      <div className="mt-3 grid min-w-0 grid-cols-2 gap-2 text-center sm:grid-cols-3 xl:grid-cols-5">
         <StatTile label="Visited" value={stats ? stats.visitedTiles : "-"} />
         <StatTile label="Path" value={stats ? stats.pathLength : "-"} />
         <StatTile
           label="Target"
           value={stats ? (stats.reachedTarget ? "Reached" : "Blocked") : "-"}
         />
-        <StatTile label="Time" value={metadata.timeComplexity} />
-        <StatTile label="Space" value={metadata.spaceComplexity} />
+        <StatTile
+          label="Time"
+          value={metadata.timeComplexity}
+          tooltip={COMPLEXITY_TOOLTIP}
+        />
+        <StatTile
+          label="Space"
+          value={metadata.spaceComplexity}
+          tooltip={COMPLEXITY_TOOLTIP}
+        />
       </div>
       {footer}
     </div>
@@ -64,16 +83,41 @@ export function AlgorithmStatsPanel({
 function StatTile({
   label,
   value,
+  tooltip,
 }: {
   label: string;
   value: string | number;
+  tooltip?: ReactNode;
 }) {
-  return (
+  const tile = (
     <div className="min-w-0 rounded bg-gray-800 px-2 py-2">
-      <p className="text-xs text-gray-400">{label}</p>
-      <p className="break-words text-sm font-semibold leading-5 text-gray-100">
+      <p className="text-xs text-gray-400">
+        <span
+          className={
+            tooltip ? "underline decoration-dotted underline-offset-2" : ""
+          }
+        >
+          {label}
+        </span>
+      </p>
+      <p className="text-sm font-semibold leading-5 text-gray-100 [overflow-wrap:anywhere]">
         {value}
       </p>
     </div>
+  );
+
+  if (!tooltip) {
+    return tile;
+  }
+
+  return (
+    <Tooltip content={tooltip} className="block min-w-0">
+      <button
+        type="button"
+        className="block w-full rounded focus:outline-none focus:ring focus:ring-sky-400/40"
+      >
+        {tile}
+      </button>
+    </Tooltip>
   );
 }

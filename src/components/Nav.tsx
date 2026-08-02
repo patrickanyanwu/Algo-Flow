@@ -1,4 +1,12 @@
-import { MutableRefObject, useEffect, useState } from "react";
+import {
+  MutableRefObject,
+  MouseEvent,
+  PointerEvent,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { usePathfinding } from "../hooks/usePathfinding";
 import { useTile } from "../hooks/useTile";
 import {
@@ -30,11 +38,16 @@ import { applyStepToGrid, clearStepGrid } from "../utils/stepGrid";
 import {
   BsChatDots,
   BsFillPlayFill,
+  BsJournalText,
   BsSkipBackwardFill,
   BsSkipForwardFill,
 } from "react-icons/bs";
 import { GrPowerReset } from "react-icons/gr";
 import { FeedbackModal } from "./FeedbackModal";
+import { GuidesModal } from "./GuidesModal";
+
+const STEP_HOLD_DELAY_MS = 260;
+const STEP_HOLD_REPEAT_MS = 70;
 
 export function Nav({
   isVisualizationRunningRef,
@@ -43,6 +56,7 @@ export function Nav({
 }) {
   const [isDisabled, setIsDisabled] = useState(false);
   const [isFeedbackOpen, setIsFeedbackOpen] = useState(false);
+  const [isGuidesOpen, setIsGuidesOpen] = useState(false);
   const [showFeedbackSuccess, setShowFeedbackSuccess] = useState(false);
   const {
     mode,
@@ -176,9 +190,10 @@ export function Nav({
       return;
     }
 
+    const runGrid = cloneGridForRun(grid, startTile, endTile);
     const { traversedTiles, path } = runPathfindingAlgorithm({
       algorithm,
-      grid,
+      grid: runGrid,
       startTile,
       endTile,
     });
@@ -202,8 +217,7 @@ export function Nav({
     setIsDisabled(true);
     isVisualizationRunningRef.current = true;
     setTimeout(() => {
-      const newGrid = grid.slice();
-      setGrid(newGrid);
+      setGrid(runGrid.slice());
       setIsGraphVisualized(true);
       setIsDisabled(false);
       isVisualizationRunningRef.current = false;
@@ -434,12 +448,12 @@ export function Nav({
   }, [showFeedbackSuccess]);
 
   return (
-    <div className="flex min-h-[4.5rem] items-center justify-center border-b px-0 shadow-gray-600 sm:px-5">
-      <div className="flex w-full max-w-[86rem] items-center justify-center lg:justify-between">
+    <div className="flex min-h-[4.5rem] w-full items-center justify-center border-b px-4 shadow-gray-600 sm:px-5">
+      <div className="flex w-full min-w-0 items-center justify-center lg:justify-between">
         <h1 className="hidden shrink-0 pl-1 pr-4 text-2xl lg:flex">
           AlgoFlow
         </h1>
-        <div className="flex flex-col items-center justify-start gap-3 py-4 sm:flex-row sm:flex-wrap sm:items-end sm:justify-end sm:py-0">
+        <div className="flex w-full min-w-0 flex-col items-stretch justify-start gap-3 py-4 sm:flex-row sm:flex-wrap sm:items-end sm:justify-end sm:py-0">
           <Select
             label="Mode"
             value={mode}
@@ -522,14 +536,26 @@ export function Nav({
           )}
           <button
             type="button"
+            onClick={() => setIsGuidesOpen(true)}
+            className="flex h-10 w-full items-center justify-center gap-2 self-center rounded-md bg-gray-800 px-3 text-sm font-semibold text-gray-100 transition hover:bg-gray-700 focus:outline-none focus:ring focus:ring-sky-400/40 sm:w-auto sm:self-end"
+          >
+            <BsJournalText className="h-4 w-4" />
+            Guides
+          </button>
+          <button
+            type="button"
             onClick={() => setIsFeedbackOpen(true)}
-            className="flex h-10 items-center justify-center gap-2 self-center rounded-md bg-gray-800 px-3 text-sm font-semibold text-gray-100 transition hover:bg-gray-700 focus:outline-none focus:ring focus:ring-sky-400/40 sm:self-end"
+            className="flex h-10 w-full items-center justify-center gap-2 self-center rounded-md bg-gray-800 px-3 text-sm font-semibold text-gray-100 transition hover:bg-gray-700 focus:outline-none focus:ring focus:ring-sky-400/40 sm:w-auto sm:self-end"
           >
             <BsChatDots className="h-4 w-4" />
             Feedback
           </button>
         </div>
       </div>
+      <GuidesModal
+        isOpen={isGuidesOpen}
+        onClose={() => setIsGuidesOpen(false)}
+      />
       <FeedbackModal
         isOpen={isFeedbackOpen}
         onClose={() => setIsFeedbackOpen(false)}
@@ -538,7 +564,7 @@ export function Nav({
       {showFeedbackSuccess ? (
         <div
           role="alert"
-          className="feedback-success-alert fixed top-4 z-[60] w-[calc(100%-2rem)] max-w-sm rounded-md border border-green-400/40 bg-green-500 px-4 py-3 text-center text-sm font-semibold text-white shadow-2xl"
+          className="feedback-success-alert fixed left-1/2 top-4 z-[60] w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 rounded-md border border-green-400/40 bg-green-500 px-4 py-3 text-center text-sm font-semibold text-white shadow-2xl"
         >
           Feedback sent successfully.
         </div>
@@ -582,11 +608,12 @@ function StepControls({
   }
 
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex shrink-0 items-center gap-2 self-center sm:self-end">
       <StepButton
         label="Previous step"
         isDisabled={isDisabled || !canGoPrevious}
         onClick={onPrevious}
+        repeatOnHold
       >
         <BsSkipBackwardFill className="h-5 w-5" />
       </StepButton>
@@ -594,6 +621,7 @@ function StepControls({
         label="Next step"
         isDisabled={isDisabled || !canGoNext}
         onClick={onNext}
+        repeatOnHold
       >
         <BsSkipForwardFill className="h-5 w-5" />
       </StepButton>
@@ -616,20 +644,92 @@ function StepButton({
   isDisabled,
   onClick,
   children,
+  repeatOnHold = false,
 }: {
   label: string;
   isDisabled: boolean;
   onClick: () => void;
   children: React.ReactNode;
+  repeatOnHold?: boolean;
 }) {
+  const holdDelayRef = useRef<number | null>(null);
+  const holdIntervalRef = useRef<number | null>(null);
+  const didRepeatRef = useRef(false);
+  const onClickRef = useRef(onClick);
+
+  useEffect(() => {
+    onClickRef.current = onClick;
+  }, [onClick]);
+
+  const stopHoldRepeat = useCallback((resetRepeatFlag = false) => {
+    if (holdDelayRef.current) {
+      window.clearTimeout(holdDelayRef.current);
+      holdDelayRef.current = null;
+    }
+
+    if (holdIntervalRef.current) {
+      window.clearInterval(holdIntervalRef.current);
+      holdIntervalRef.current = null;
+    }
+
+    if (resetRepeatFlag) {
+      didRepeatRef.current = false;
+    }
+  }, []);
+
+  useEffect(() => {
+    if (isDisabled) {
+      stopHoldRepeat(true);
+    }
+  }, [isDisabled, stopHoldRepeat]);
+
+  useEffect(() => {
+    return () => stopHoldRepeat(true);
+  }, [stopHoldRepeat]);
+
+  const startHoldRepeat = (event: PointerEvent<HTMLButtonElement>) => {
+    if (
+      !repeatOnHold ||
+      isDisabled ||
+      (event.pointerType === "mouse" && event.button !== 0)
+    ) {
+      return;
+    }
+
+    stopHoldRepeat(true);
+    event.currentTarget.setPointerCapture(event.pointerId);
+
+    holdDelayRef.current = window.setTimeout(() => {
+      didRepeatRef.current = true;
+      onClickRef.current();
+      holdIntervalRef.current = window.setInterval(() => {
+        onClickRef.current();
+      }, STEP_HOLD_REPEAT_MS);
+    }, STEP_HOLD_DELAY_MS);
+  };
+
+  const handleClick = (event: MouseEvent<HTMLButtonElement>) => {
+    if (didRepeatRef.current) {
+      event.preventDefault();
+      didRepeatRef.current = false;
+      return;
+    }
+
+    onClick();
+  };
+
   return (
     <button
       type="button"
       title={label}
       aria-label={label}
       disabled={isDisabled}
-      onClick={onClick}
-      className="rounded-full bg-sky-500 p-2.5 text-white transition hover:bg-sky-600 focus:outline-none focus:ring focus:ring-sky-300 focus:ring-opacity-30 disabled:pointer-events-none disabled:opacity-50"
+      onClick={handleClick}
+      onPointerDown={startHoldRepeat}
+      onPointerUp={() => stopHoldRepeat()}
+      onPointerLeave={() => stopHoldRepeat(true)}
+      onPointerCancel={() => stopHoldRepeat(true)}
+      className="touch-none rounded-full bg-sky-500 p-2.5 text-white transition hover:bg-sky-600 focus:outline-none focus:ring focus:ring-sky-300 focus:ring-opacity-30 disabled:pointer-events-none disabled:opacity-50"
     >
       {children}
     </button>

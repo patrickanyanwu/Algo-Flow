@@ -51,10 +51,8 @@ export const cloneGridForRun = (
   );
 };
 
-export const checkIfStartOrEnd = (row: number, col: number) => {
-  return (
-    (row === 1 && col === 1) || (row === MAX_ROWS - 2 && col === MAX_COLS - 2)
-  );
+export const checkIfStartOrEnd = (tile: TileType) => {
+  return tile.isStart || tile.isEnd;
 };
 
 export const createNewGrid = (grid: GridType, row: number, col: number) => {
@@ -66,6 +64,62 @@ export const createNewGrid = (grid: GridType, row: number, col: number) => {
 
   newGrid[row][col] = newTile;
   return newGrid;
+};
+
+export const moveSpecialTile = ({
+  grid,
+  fromTile,
+  toRow,
+  toCol,
+  tileType,
+}: {
+  grid: GridType;
+  fromTile: TileType;
+  toRow: number;
+  toCol: number;
+  tileType: "start" | "end";
+}) => {
+  const targetTile = grid[toRow][toCol];
+
+  if (
+    targetTile.isWall ||
+    (tileType === "start" && targetTile.isEnd) ||
+    (tileType === "end" && targetTile.isStart)
+  ) {
+    return grid;
+  }
+
+  return grid.map((currentRow) =>
+    currentRow.map((tile) => {
+      const isOrigin = tile.row === fromTile.row && tile.col === fromTile.col;
+      const isTarget = tile.row === toRow && tile.col === toCol;
+
+      if (isOrigin) {
+        return {
+          ...tile,
+          isStart: tileType === "start" ? false : tile.isStart,
+          isEnd: tileType === "end" ? false : tile.isEnd,
+        };
+      }
+
+      if (isTarget) {
+        return {
+          ...tile,
+          isWall: false,
+          isPath: false,
+          isCurrent: false,
+          isFrontier: false,
+          isTraversed: false,
+          distance: tileType === "start" ? 0 : Infinity,
+          parent: null,
+          isStart: tileType === "start",
+          isEnd: tileType === "end",
+        };
+      }
+
+      return tile;
+    })
+  );
 };
 
 export const isEqual = (a: TileType, b: TileType) => {
