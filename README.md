@@ -1,89 +1,103 @@
 # AlgoFlow
 
-**AlgoFlow** is an interactive pathfinding and maze generation visualizer built using modern web technologies. It allows users to explore how different algorithms work through smooth animations and full user control over speed, algorithms and wall placement.
+AlgoFlow is an interactive pathfinding visualizer built to help people understand how graph search algorithms behave on a grid. It shows how algorithms explore, what they keep in memory, whether they guarantee the shortest path, and how the final route is formed.
 
----
+Live app: https://algoflowio.com/
 
-## 🌐 Try it out!
+## What You Can Do
 
-<a href="https://algoflowio.netlify.app/" target="_blank" rel="noopener noreferrer">Try it now</a>
+- Run pathfinding algorithms on a grid with animated traversal.
+- Compare two algorithms side by side on the same wall layout.
+- Step through an algorithm one move at a time in Single mode.
+- Draw walls manually or generate mazes.
+- Move the start and target tiles by dragging them.
+- View stats for visited tiles, path length, target status, time complexity, and space complexity.
+- Open algorithm explanations from the "How it works" button.
+- Use the Guides modal to learn the color key, app controls, stats, and core graph terms.
+- Send feedback from the in-app feedback modal.
 
----
+## Modes
 
-## Technologies Used
+### Single Mode
 
-- **React**
-- **TypeScript**
-- **Vite**
-- **Tailwind CSS**
+Single mode focuses on one algorithm at a time. You can run it as a normal animation or switch to Step mode to move through the search manually with previous, next, and reset controls.
 
-## Live Demo
-https://github.com/user-attachments/assets/6bc3e608-74dc-41b7-b65d-55f630c674b4
+### Compare Mode
 
----
+Compare mode runs Algorithm A and Algorithm B on matching grids. Walls and generated mazes are shared before running, then each algorithm animates independently so their behavior and results are easy to compare.
 
-## Features
+## Algorithms
 
-- **Visualize Pathfinding Algorithms**: BFS, DFS, Greedy, Dijkstra's, and A* (with heuristics)
-- **Maze Generation**: Create walls manually or generate random mazes using:
-  - Binary Tree algorithm
-  - Recursive Division algorithm
-  - Random selection between them
-- **Adjustable Animation Speeds**: Choose between slow, medium, or fast
-- **Interactive UI**: Click to add/remove walls and reposition start/end tiles
+| Algorithm | Shortest Path | Time Complexity | Space Complexity | How It Searches |
+| --- | --- | --- | --- | --- |
+| Breadth-First Search | Guaranteed | `O(V + E)` | `O(V)` | Explores outward in layers from the start. |
+| Depth-First Search | Not guaranteed | `O(V + E)` | `O(V)` | Follows one branch deeply before backtracking. |
+| Dijkstra | Guaranteed | `O((V + E) log V)` | `O(V)` | Expands the closest known tile first. |
+| A* | Guaranteed | `O((V + E) log V)` | `O(V)` | Combines distance traveled with Manhattan distance to the target. |
+| Greedy Best-First Search | Not guaranteed | `O((V + E) log V)` | `O(V)` | Chooses the tile that appears closest to the target. |
 
-## Algorithms Explained
+In the complexity labels, `V` means vertices, which are grid tiles in AlgoFlow. `E` means edges, which are possible moves between neighboring tiles.
 
-### Pathfinding Algorithms
+## Maze Options
 
-#### 🔹 Breadth-First Search (BFS)
-- **Type**: Unweighted
-- **Time Complexity**: O(V + E) (V is number of Tiles and E is number of neighbours for each tile = (4V))
-- **Guarantees Shortest Path**: ✅
-- **How it works**: Explores all neighbors of a node before moving to the next level. Think of it as expanding outward in circles.
+- **No Maze** clears the board.
+- **Binary Tree** creates a fast randomized maze pattern.
+- **Recursive Division** splits the board with walls and openings.
+- **Random Select** picks one of the maze generators.
+- **Manual walls** can be drawn directly on the grid.
 
-#### 🔹 Depth-First Search (DFS)
-- **Type**: Unweighted
-- **Time Complexity**: O(V + E)
-- **Guarantees Shortest Path**: ❌
-- **How it works**: Explores one neighbor fully before backtracking. May go deep into one branch before trying alternatives.
+## Color Key
 
-#### 🔹 Dijkstra’s Algorithm
-- **Type**: Weighted (but all weights = 1 in grid)
-- **Time Complexity**: O((V + E) log V)
-- **Guarantees Shortest Path**: ✅
-- **How it works**: Uses a priority queue to explore the closest node first (based on total distance from start). Expands outward intelligently.
+- **Green**: start tile
+- **Red**: target tile
+- **Gray**: wall
+- **Yellow**: current tile in Step mode
+- **Purple**: frontier tile in Step mode
+- **Cyan**: visited tile
+- **Dark green**: final path
 
-#### 🔹 A* Search
-- **Type**: Weighted with Heuristic
-- **Time Complexity**: O((V + E) log V)
-- **Guarantees Shortest Path**: ✅ (with admissible heuristic like Manhattan distance)
-- **How it works**: Like Dijkstra’s, but adds a **heuristic estimate** to prioritize nodes that are closer to the goal. Much faster.
+The in-app Guides modal gives fuller explanations for these terms, including frontier, parent links, and shortest-path guarantees.
 
-#### 🔹 Greedy Best-First Search  
-- **Type**: Heuristic-Only (Weighted)
-- **Time Complexity**: O((V + E) log V)
-- **Guarantees Shortest Path**: ❌  
-- **How it works**: Prioritizes nodes **purely based on their estimated distance to the goal** (heuristic). It ignores the actual cost to reach a node, making it faster but potentially inaccurate. Greedy is fast and visually efficient, but may take suboptimal paths. 
+## Tech Stack
 
+- React
+- TypeScript
+- Vite
+- Tailwind CSS
+- Formspree
 
----
+## Local Development
 
-### Maze Generation Algorithms
+Install dependencies:
 
-#### Manual Wall Placement
-- **Description**: Click any grid tile to add or remove a wall. Great for testing specific cases.
+```bash
+npm install
+```
 
-#### Binary Tree Maze
-- **Time Complexity**: O(V)
-- **Description**: A simple randomized algorithm that creates a maze by carving paths with only right and down directions. Fast but not very complex.
+Start the dev server:
 
-#### Recursive Division
-- **Time Complexity**: O(V log V)
-- **Description**: Recursively divides the grid into sections with walls and openings. Creates visually interesting and solvable mazes.
+```bash
+npm run dev
+```
 
----
+Build for production:
 
-### Acknowledgements
+```bash
+npm run build
+```
 
-Big thanks to TechPrep for his incredible tutorials on different aspects of constructing grids and implementing algorithms on grids.
+Run lint checks:
+
+```bash
+npm run lint
+```
+
+Preview the production build:
+
+```bash
+npm run preview
+```
+
+## Acknowledgements
+
+Thanks to TechPrep for tutorials that helped with the grid and algorithm foundations.
