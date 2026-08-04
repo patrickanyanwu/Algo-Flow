@@ -29,37 +29,37 @@ const GUIDE_TABS: GuideTab[] = [
 const COLOR_GUIDES = [
   {
     label: "Start",
-    className: "bg-green-500",
+    className: "bg-[rgb(var(--tile-start))]",
     description: "The tile where the algorithm begins searching.",
   },
   {
     label: "Target",
-    className: "bg-red-600",
+    className: "bg-[rgb(var(--tile-target))]",
     description: "The tile the algorithm is trying to reach.",
   },
   {
     label: "Wall",
-    className: "bg-gray-200",
+    className: "bg-[rgb(var(--tile-wall))]",
     description: "A blocked tile. Algorithms cannot move through walls.",
   },
   {
     label: "Current",
-    className: "bg-yellow-300",
+    className: "bg-[rgb(var(--tile-current))]",
     description: "The tile currently being processed in Step mode.",
   },
   {
     label: "Frontier",
-    className: "bg-violet-500",
+    className: "bg-[rgb(var(--tile-frontier))]",
     description: "Discovered tiles waiting to be checked next.",
   },
   {
     label: "Visited",
-    className: "bg-cyan-500",
+    className: "bg-[rgb(var(--tile-visited))]",
     description: "Tiles the algorithm has already checked.",
   },
   {
     label: "Path",
-    className: "bg-green-600",
+    className: "bg-[rgb(var(--tile-path))]",
     description: "The final route traced after the target is reached.",
   },
 ];
@@ -136,7 +136,7 @@ export function GuidesModal({
 
   return (
     <div
-      className={`fixed inset-0 z-50 flex items-center justify-center bg-black/70 px-4 py-6 ${
+      className={`fixed inset-0 z-50 flex items-center justify-center bg-black/60 px-4 py-6 ${
         isClosing ? "feedback-overlay-exit" : "feedback-overlay-enter"
       }`}
       onClick={(event) => {
@@ -151,16 +151,16 @@ export function GuidesModal({
         aria-modal="true"
         aria-labelledby="guides-modal-title"
         tabIndex={-1}
-        className={`max-h-[90vh] w-full max-w-3xl overflow-hidden rounded-md border border-gray-700 bg-[#1b1d21] text-gray-100 shadow-2xl focus:outline-none ${
+        className={`app-surface max-h-[90vh] w-full max-w-3xl overflow-hidden rounded-lg border shadow-2xl focus:outline-none ${
           isClosing ? "feedback-modal-exit" : "feedback-modal-enter"
         }`}
       >
-        <div className="flex items-start justify-between gap-4 border-b border-gray-700 p-5">
+        <div className="flex items-start justify-between gap-4 border-b border-[rgb(var(--color-border))] p-5">
           <div>
-            <p className="text-xs uppercase text-gray-400">
+            <p className="app-subtle text-xs font-semibold uppercase">
               Guides
             </p>
-            <h2 id="guides-modal-title" className="text-xl font-semibold">
+            <h2 id="guides-modal-title" className="app-heading text-xl font-bold">
               Learn AlgoFlow
             </h2>
           </div>
@@ -168,13 +168,13 @@ export function GuidesModal({
             type="button"
             aria-label="Close guides"
             onClick={closeModal}
-            className="rounded-full bg-gray-800 p-1 text-gray-100 transition hover:bg-gray-700 focus:outline-none focus:ring focus:ring-sky-400/40"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md border border-[rgb(var(--color-border))] bg-[rgb(var(--color-surface-strong))] text-[rgb(var(--color-text))] transition hover:bg-[rgb(var(--color-surface-raised))] focus:outline-none focus:ring-2 focus:ring-[rgb(var(--color-accent))]/35"
           >
             <BsX className="h-6 w-6" />
           </button>
         </div>
 
-        <div className="border-b border-gray-700 px-5 pt-4">
+        <div className="border-b border-[rgb(var(--color-border))] px-5 pt-4">
           <div
             role="tablist"
             aria-label="Guide sections"
@@ -189,8 +189,8 @@ export function GuidesModal({
                 onClick={() => setActiveTab(tab.id)}
                 className={
                   activeTab === tab.id
-                    ? "inline-flex shrink-0 items-center gap-2 rounded-full bg-sky-500 px-3 py-2 text-sm font-semibold text-white"
-                    : "inline-flex shrink-0 items-center gap-2 rounded-full bg-gray-800 px-3 py-2 text-sm font-semibold text-gray-200 transition hover:bg-gray-700 focus:outline-none focus:ring focus:ring-sky-400/40"
+                    ? "inline-flex min-h-11 shrink-0 items-center gap-2 rounded-md bg-[rgb(var(--color-accent))] px-3 py-2 text-sm font-bold text-white"
+                    : "inline-flex min-h-11 shrink-0 items-center gap-2 rounded-md border border-[rgb(var(--color-border))] bg-[rgb(var(--color-surface-strong))] px-3 py-2 text-sm font-bold text-[rgb(var(--color-muted))] transition hover:bg-[rgb(var(--color-surface-raised))] hover:text-[rgb(var(--color-text))] focus:outline-none focus:ring-2 focus:ring-[rgb(var(--color-accent))]/35"
                 }
               >
                 <span className="text-base">{tab.icon}</span>
@@ -233,17 +233,17 @@ function ColorsTab() {
       {COLOR_GUIDES.map((item) => (
         <div
           key={item.label}
-          className="rounded bg-gray-800 p-3"
+          className="rounded-md border border-[rgb(var(--color-border))] bg-[rgb(var(--color-surface-strong))] p-3"
         >
           <div className="flex items-center gap-2">
             <span
               className={`h-4 w-4 shrink-0 rounded-sm border border-sky-200 ${item.className}`}
             />
-            <p className="font-semibold text-gray-100">
+            <p className="font-bold text-[rgb(var(--color-text))]">
               {item.label}
             </p>
           </div>
-          <p className="mt-2 text-sm leading-6 text-gray-300">
+          <p className="app-muted mt-2 text-sm leading-6">
             {item.description}
           </p>
         </div>
@@ -308,13 +308,13 @@ function GuideSection({
 }) {
   return (
     <section>
-      <h3 className="text-lg font-semibold text-gray-100">
+      <h3 className="app-heading text-lg font-bold text-[rgb(var(--color-text))]">
         {title}
       </h3>
       <div className="mt-4 grid gap-3">
         {items.map((item) => (
-          <div key={item} className="rounded bg-gray-800 p-3">
-            <p className="text-sm leading-6 text-gray-200">
+          <div key={item} className="rounded-md border border-[rgb(var(--color-border))] bg-[rgb(var(--color-surface-strong))] p-3">
+            <p className="text-sm leading-6 text-[rgb(var(--color-muted))]">
               {item}
             </p>
           </div>

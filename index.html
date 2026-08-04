@@ -4,6 +4,21 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/png" href="/Allgoflow-logo.png" />
+    <script>
+      (() => {
+        const storedTheme = localStorage.getItem("algoflow-theme");
+        const prefersDark = window.matchMedia(
+          "(prefers-color-scheme: dark)"
+        ).matches;
+        const useDark =
+          storedTheme === "dark" || (!storedTheme && prefersDark);
+
+        document.documentElement.classList.toggle("dark", useDark);
+        document.documentElement.style.colorScheme = useDark
+          ? "dark"
+          : "light";
+      })();
+    </script>
     <title>AlgoFlow</title>
     <meta
       name="description"

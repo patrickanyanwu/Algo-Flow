@@ -1,4 +1,6 @@
-import { ChangeEvent } from "react";
+import { ChangeEvent, useId } from "react";
+import { BsChevronDown } from "react-icons/bs";
+import { FieldSelect } from "./ui";
 
 export function Select({
   value,
@@ -13,24 +15,32 @@ export function Select({
   options: { value: string | number; name: string }[];
   isDisabled?: boolean;
 }) {
+  const id = useId();
+
   return (
-    <div className="flex w-full min-w-0 flex-col items-start gap-1 sm:w-auto">
-      <label className="ml-1 text-xs text-gray-300" htmlFor={label}>
+    <div className="flex w-full min-w-0 flex-col items-start gap-1">
+      <label
+        className="app-subtle ml-1 text-xs font-semibold uppercase"
+        htmlFor={id}
+      >
         {label}
       </label>
-      <select
-        disabled={isDisabled}
-        className="w-full min-w-0 max-w-[calc(100vw-2rem)] cursor-pointer rounded-md bg-gray-700 p-2 transition ease-in hover:bg-gray-800 active:border-0 active:ring-0 disabled:pointer-events-none sm:w-auto sm:min-w-[10rem]"
-        id={label}
-        value={value}
-        onChange={onChange}
-      >
-        {options.map((option) => (
-          <option key={option.value} value={option.value}>
-            {option.name}
-          </option>
-        ))}
-      </select>
+      <div className="relative w-full">
+        <FieldSelect
+          disabled={isDisabled}
+          className="w-full max-w-[calc(100vw-2rem)] appearance-none pr-12"
+          id={id}
+          value={value}
+          onChange={onChange}
+        >
+          {options.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.name}
+            </option>
+          ))}
+        </FieldSelect>
+        <BsChevronDown className="pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[rgb(var(--color-muted))]" />
+      </div>
     </div>
   );
 }

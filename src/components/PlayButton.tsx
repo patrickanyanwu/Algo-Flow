@@ -1,6 +1,7 @@
 import { MouseEventHandler } from "react";
 import { BsFillPlayFill } from "react-icons/bs";
 import { GrPowerReset } from "react-icons/gr";
+import { IconButton } from "./ui";
 
 export function PlayButton({
   handlerRunVisualizer,
@@ -12,16 +13,18 @@ export function PlayButton({
   handlerRunVisualizer: MouseEventHandler<HTMLButtonElement>;
 }) {
   return (
-    <button
+    <IconButton
       disabled={isDisabled}
       onClick={handlerRunVisualizer}
-      className="disabled:pointer-events-none disabled:opacity-50 transition ease-in rounded-full p-2.5 shadow-md bg-green-500 hover:bg-green-600 border-none active:ring-green-300 focus:outline-none focus:ring focus:ring-green-300 focus:ring-opacity-30"
+      className="rounded-full border-none bg-[rgb(var(--color-success))] text-white shadow-md shadow-emerald-950/15 hover:opacity-90 focus:ring-[rgb(var(--color-success))]/35"
+      aria-label={isGraphVisualized ? "Reset visualization" : "Run visualization"}
+      title={isGraphVisualized ? "Reset visualization" : "Run visualization"}
     >
       {isGraphVisualized ? (
-        <GrPowerReset className="w-5 h-5" />
+        <GrPowerReset className="h-5 w-5" />
       ) : (
-        <BsFillPlayFill className="w-5 h-5" />
+        <BsFillPlayFill className="h-5 w-5" />
       )}
-    </button>
+    </IconButton>
   );
 }

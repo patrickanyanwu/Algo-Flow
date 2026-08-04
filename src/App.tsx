@@ -1,13 +1,17 @@
 import { useRef } from "react";
+import { Navigate, Route, Routes } from "react-router-dom";
 import { Grid } from "./components/Grid";
+import { ControlRail } from "./components/ControlRail";
+import { LandingPage } from "./components/LandingPage";
 import {
   ExplainableAlgorithmPanel,
   LearningPanel,
 } from "./components/LearningPanel";
+import { Panel } from "./components/ui";
 import { PathfindingProvider } from "./context/PathfindingContext";
 import { SpeedProvider } from "./context/SpeedContext";
+import { ThemeProvider } from "./context/ThemeContext";
 import { TileProvider } from "./context/TileContext";
-import { Nav } from "./components/Nav";
 import { usePathfinding } from "./hooks/usePathfinding";
 import { useTile } from "./hooks/useTile";
 import { cloneGridForRun } from "./utils/helpers";
@@ -86,75 +90,93 @@ function Visualizer() {
   };
 
   return (
-    <div className="h-screen w-screen overflow-auto bg-[#131416]">
-      <div className="flex min-h-screen flex-col">
-        <Nav isVisualizationRunningRef={isVisualizationRunningRef} />
+    <main className="min-h-dvh overflow-x-hidden bg-[rgb(var(--color-app))] text-[rgb(var(--color-text))]">
+      <div className="mx-auto flex min-h-dvh w-full flex-col gap-4 px-3 py-3 lg:grid lg:grid-cols-[18rem_minmax(0,1fr)] lg:px-4">
+        <ControlRail isVisualizationRunningRef={isVisualizationRunningRef} />
         {mode === "COMPARE" ? (
-          <div className="flex flex-1 flex-col gap-3 px-4 py-5">
-            <div className="flex flex-col gap-5 2xl:flex-row 2xl:items-start 2xl:justify-center">
-              <div className="flex min-w-fit flex-col items-center gap-3">
-                <div className="order-2 w-full md:order-1">
-                  <ExplainableAlgorithmPanel
-                    label="Algorithm A"
-                    algorithm={algorithm}
-                    stats={comparisonStatsA}
-                  />
-                </div>
-                <div className="order-1 md:order-2">
-                  <Grid
-                    gridId="left"
-                    grid={comparisonGridA}
-                    isVisualizationRunningRef={isVisualizationRunningRef}
-                    onGridChange={handleComparisonGridChange}
-                  />
-                </div>
+          <div className="grid min-w-0 gap-4 xl:h-[calc(100dvh-1.5rem)] xl:grid-cols-2">
+            <Panel className="flex min-w-0 flex-col gap-3 overflow-hidden p-3 sm:p-4 xl:grid xl:min-h-0 xl:grid-rows-[auto_minmax(0,1fr)]">
+              <div className="order-2 xl:order-none">
+                <ExplainableAlgorithmPanel
+                  label="Algorithm A"
+                  algorithm={algorithm}
+                  stats={comparisonStatsA}
+                />
               </div>
-              <div className="flex min-w-fit flex-col items-center gap-3">
-                <div className="order-2 w-full md:order-1">
-                  <ExplainableAlgorithmPanel
-                    label="Algorithm B"
-                    algorithm={comparisonAlgorithm}
-                    stats={comparisonStatsB}
-                  />
-                </div>
-                <div className="order-1 md:order-2">
-                  <Grid
-                    gridId="right"
-                    grid={comparisonGridB}
-                    isVisualizationRunningRef={isVisualizationRunningRef}
-                    onGridChange={handleComparisonGridChange}
-                  />
-                </div>
+              <div className="pathfinding-grid-fit order-1 grid min-h-0 content-start justify-items-center overflow-hidden rounded-md border border-[rgb(var(--color-border))] bg-[rgb(var(--color-surface-strong))] p-3 xl:order-none xl:self-start">
+                <Grid
+                  gridId="left"
+                  grid={comparisonGridA}
+                  isVisualizationRunningRef={isVisualizationRunningRef}
+                  onGridChange={handleComparisonGridChange}
+                />
               </div>
-            </div>
+            </Panel>
+            <Panel className="flex min-w-0 flex-col gap-3 overflow-hidden p-3 sm:p-4 xl:grid xl:min-h-0 xl:grid-rows-[auto_minmax(0,1fr)]">
+              <div className="order-2 xl:order-none">
+                <ExplainableAlgorithmPanel
+                  label="Algorithm B"
+                  algorithm={comparisonAlgorithm}
+                  stats={comparisonStatsB}
+                />
+              </div>
+              <div className="pathfinding-grid-fit order-1 grid min-h-0 content-start justify-items-center overflow-hidden rounded-md border border-[rgb(var(--color-border))] bg-[rgb(var(--color-surface-strong))] p-3 xl:order-none xl:self-start">
+                <Grid
+                  gridId="right"
+                  grid={comparisonGridB}
+                  isVisualizationRunningRef={isVisualizationRunningRef}
+                  onGridChange={handleComparisonGridChange}
+                />
+              </div>
+            </Panel>
           </div>
         ) : (
-          <div className="flex flex-1 flex-col items-center gap-3 overflow-x-auto px-4 py-3">
-            <div className="order-2 w-full max-w-[58rem] md:order-1">
+          <div className="grid min-w-0 gap-4 lg:h-[calc(100dvh-1.5rem)] lg:grid-rows-[auto_minmax(0,1fr)]">
+            <div className="w-full min-w-0">
               <LearningPanel
                 algorithm={algorithm}
                 stats={singleStats}
                 stepMessage={activeStep?.message}
               />
             </div>
-            <div className="order-1 md:order-2">
-              <Grid
-                gridId="single"
-                grid={grid}
-                isVisualizationRunningRef={isVisualizationRunningRef}
-                onGridChange={handleSingleGridChange}
-                isCompact
-                isDisabled={Boolean(stepSession)}
-              />
-            </div>
+            <Panel className="grid min-h-0 w-full min-w-0 grid-rows-[auto_minmax(0,1fr)] overflow-hidden p-3 sm:p-4">
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <p className="app-subtle text-xs font-semibold uppercase">
+                    Interactive Grid
+                  </p>
+                  <h1 className="app-heading text-xl font-bold">
+                    Pathfinding Workbench
+                  </h1>
+                </div>
+                <p className="app-muted text-sm">
+                  Drag start/target or draw walls before running.
+                </p>
+              </div>
+              <div
+                className={`pathfinding-grid-fit grid min-h-0 content-start justify-items-center overflow-hidden lg:self-start ${
+                  stepSession ? "pathfinding-grid-fit-step" : ""
+                }`}
+              >
+                <div className="inline-flex min-w-max rounded-md border border-[rgb(var(--color-border))] bg-[rgb(var(--color-surface-strong))] p-3">
+                  <Grid
+                    gridId="single"
+                    grid={grid}
+                    isVisualizationRunningRef={isVisualizationRunningRef}
+                    onGridChange={handleSingleGridChange}
+                    isDisabled={Boolean(stepSession)}
+                  />
+                </div>
+              </div>
+            </Panel>
           </div>
         )}
       </div>
-    </div>
+    </main>
   );
 }
 
-function App() {
+function VisualizerProviders() {
   return (
     <PathfindingProvider>
       <TileProvider>
@@ -163,6 +185,18 @@ function App() {
         </SpeedProvider>
       </TileProvider>
     </PathfindingProvider>
+  );
+}
+
+function App() {
+  return (
+    <ThemeProvider>
+      <Routes>
+        <Route path="/" element={<LandingPage />} />
+        <Route path="/visualizer" element={<VisualizerProviders />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </ThemeProvider>
   );
 }
 
