@@ -26,6 +26,26 @@ const FEATURES = [
   },
 ];
 
+const PREVIEW_GRID = [
+  "............",
+  ".SPP#.......",
+  ".vvP#.......",
+  "..vP#..###..",
+  "..vPPPPvvvv.",
+  "....v#PPPPT.",
+  "....v#vvvv..",
+  "............",
+] as const;
+
+const PREVIEW_CELL_STYLES: Record<string, string> = {
+  S: "bg-[rgb(var(--tile-start))]",
+  T: "bg-[rgb(var(--tile-target))]",
+  P: "bg-[rgb(var(--tile-path))]",
+  "#": "bg-[rgb(var(--tile-wall))]",
+  v: "bg-[rgb(var(--tile-visited))]",
+  ".": "bg-[rgb(var(--tile-empty))]",
+};
+
 export function LandingPage() {
   return (
     <main className="min-h-dvh overflow-hidden bg-[rgb(var(--color-app))] px-4 py-5 text-[rgb(var(--color-text))] sm:px-6 lg:px-8">
@@ -91,31 +111,18 @@ export function LandingPage() {
               </span>
             </div>
             <div className="grid aspect-[1.35] grid-cols-12 gap-1 rounded-md border border-[rgb(var(--color-border))] bg-[rgb(var(--color-surface-strong))] p-3">
-              {Array.from({ length: 96 }).map((_, index) => {
-                const isWall = [14, 15, 16, 28, 40, 52, 64, 65, 66, 67].includes(index);
-                const isVisited = index > 18 && index < 74 && index % 3 !== 0;
-                const isPath = [13, 25, 37, 49, 61, 73, 74, 75, 76].includes(index);
-                const isStart = index === 12;
-                const isTarget = index === 77;
-                const className = isStart
-                  ? "bg-[rgb(var(--tile-start))]"
-                  : isTarget
-                    ? "bg-[rgb(var(--tile-target))]"
-                    : isPath
-                      ? "bg-[rgb(var(--tile-path))]"
-                      : isWall
-                        ? "bg-[rgb(var(--tile-wall))]"
-                        : isVisited
-                          ? "bg-[rgb(var(--tile-visited))]"
-                          : "bg-[rgb(var(--tile-empty))]";
+              {PREVIEW_GRID.flatMap((row, rowIndex) =>
+                [...row].map((cell, colIndex) => {
+                  const className = PREVIEW_CELL_STYLES[cell];
 
-                return (
-                  <span
-                    key={index}
-                    className={`rounded-sm border border-[rgb(var(--tile-border))] ${className}`}
-                  />
-                );
-              })}
+                  return (
+                    <span
+                      key={`${rowIndex}-${colIndex}`}
+                      className={`rounded-sm border border-[rgb(var(--tile-border))] ${className}`}
+                    />
+                  );
+                })
+              )}
             </div>
           </Panel>
         </section>
