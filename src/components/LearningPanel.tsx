@@ -14,16 +14,19 @@ export function LearningPanel({
   stepMessage?: string | null;
 }) {
   return (
-    <section className="w-full max-w-[58rem]">
+    <section className="w-full">
       <ExplainableAlgorithmPanel
         label="Selected algorithm"
         algorithm={algorithm}
         stats={stats}
+        wideStats
       />
       {stepMessage ? (
-        <div className="mt-3 rounded-md border border-yellow-300/30 bg-yellow-300/10 px-3 py-2">
-          <p className="text-xs uppercase text-yellow-200">Current step</p>
-          <p className="mt-1 text-sm leading-6 text-gray-100">
+        <div className="mt-3 rounded-lg border border-[rgb(var(--color-warning))]/30 bg-[rgb(var(--color-warning))]/10 px-3 py-2">
+          <p className="text-xs font-semibold uppercase text-[rgb(var(--color-warning))]">
+            Current step
+          </p>
+          <p className="mt-1 text-sm leading-6 text-[rgb(var(--color-text))]">
             {stepMessage}
           </p>
         </div>
@@ -37,11 +40,13 @@ export function ExplainableAlgorithmPanel({
   algorithm,
   stats,
   footer,
+  wideStats = false,
 }: {
   label: string;
   algorithm: AlgorithmType;
   stats: AlgorithmRunStats | null;
   footer?: React.ReactNode;
+  wideStats?: boolean;
 }) {
   const [isExplanationOpen, setIsExplanationOpen] = useState(false);
 
@@ -51,11 +56,12 @@ export function ExplainableAlgorithmPanel({
         label={label}
         algorithm={algorithm}
         stats={stats}
+        wideStats={wideStats}
         action={
           <button
             type="button"
             onClick={() => setIsExplanationOpen(true)}
-            className="inline-flex items-center gap-1 rounded-full border border-sky-400/50 bg-sky-500 px-2.5 py-1 text-[11px] font-semibold text-white shadow-sm transition hover:border-sky-300 hover:bg-sky-400 focus:outline-none focus:ring focus:ring-sky-400/40"
+            className="inline-flex min-h-8 cursor-pointer items-center gap-1 rounded-md border border-[rgb(var(--color-accent))]/40 bg-[rgb(var(--color-accent))]/15 px-2.5 py-1 text-[11px] font-bold text-[rgb(var(--color-accent))] shadow-sm transition hover:bg-[rgb(var(--color-accent))]/20 focus:outline-none focus:ring-2 focus:ring-[rgb(var(--color-accent))]/35"
           >
             <BsInfoCircle className="h-3 w-3" />
             How it works

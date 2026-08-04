@@ -62,7 +62,7 @@ export function Tooltip({
           left: `${position.left}px`,
           top: `${position.top}px`,
         }}
-        className={`pointer-events-none fixed z-50 w-[min(20rem,calc(100vw-2rem))] rounded-md border border-gray-700 bg-gray-950 px-3 py-2 text-left text-xs font-normal leading-5 text-gray-100 shadow-xl transition-opacity duration-150 [overflow-wrap:anywhere] ${
+        className={`pointer-events-none fixed z-50 w-[min(20rem,calc(100vw-2rem))] rounded-md border border-[rgb(var(--color-border))] bg-[rgb(var(--color-surface))] px-3 py-2 text-left text-xs font-normal leading-5 text-[rgb(var(--color-text))] shadow-xl transition-opacity duration-150 [overflow-wrap:anywhere] ${
           isVisible ? "opacity-100" : "opacity-0"
         }`}
       >

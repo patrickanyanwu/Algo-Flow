@@ -1,5 +1,4 @@
 import { twMerge } from "tailwind-merge";
-import { MAX_COLS, MAX_ROWS } from "../utils/constants";
 import { Tile } from "./Tile";
 import { MutableRefObject, useState } from "react";
 import {
@@ -111,16 +110,10 @@ export function Grid({
         setDraggedSpecialTile(null);
       }}
       className={twMerge(
-        "flex items-center flex-col justify-center border-sky-300",
+        "inline-flex flex-col items-center justify-center",
         isCompact
-          ? "lg:[&>div>div]:h-[15px] lg:[&>div>div]:w-[15px] md:[&>div>div]:h-[14px] md:[&>div>div]:w-[14px] lg:min-h-[585px] lg:w-[735px] md:min-h-[546px] md:w-[686px]"
-          : `lg:min-h-[${MAX_ROWS * 17}px] md:min-h-[${
-              MAX_ROWS * 15
-            }px] xs:min-h-[${MAX_ROWS * 8}px] min-h-[${
-              MAX_ROWS * 7
-            }px] lg:w-[${MAX_COLS * 17}px] md:w-[${
-              MAX_COLS * 15
-            }px] xs:w-[${MAX_COLS * 8}px] w-[${MAX_COLS * 7}px]`
+          ? "lg:[&>div>div]:h-[15px] lg:[&>div>div]:w-[15px] md:[&>div>div]:h-[14px] md:[&>div>div]:w-[14px]"
+          : ""
       )}
     >
       {grid.map((r, rowIndex) => (

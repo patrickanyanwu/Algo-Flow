@@ -7,6 +7,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { Link } from "react-router-dom";
 import { usePathfinding } from "../hooks/usePathfinding";
 import { useTile } from "../hooks/useTile";
 import {
@@ -37,7 +38,9 @@ import { runPathfindingSteps } from "../utils/runPathfindingSteps";
 import { applyStepToGrid, clearStepGrid } from "../utils/stepGrid";
 import {
   BsChatDots,
+  BsChevronDown,
   BsFillPlayFill,
+  BsHouse,
   BsJournalText,
   BsSkipBackwardFill,
   BsSkipForwardFill,
@@ -45,6 +48,8 @@ import {
 import { GrPowerReset } from "react-icons/gr";
 import { FeedbackModal } from "./FeedbackModal";
 import { GuidesModal } from "./GuidesModal";
+import { ThemeToggle } from "./ThemeToggle";
+import { Button } from "./ui";
 
 const STEP_HOLD_DELAY_MS = 260;
 const STEP_HOLD_REPEAT_MS = 70;
@@ -488,73 +493,73 @@ export function Nav({
     return () => window.clearTimeout(timeoutId);
   }, [showFeedbackSuccess]);
 
-  return (
-    <div className="flex min-h-[4.5rem] w-full items-center justify-center border-b px-4 shadow-gray-600 sm:px-5">
-      <div className="flex w-full min-w-0 items-center justify-center lg:justify-between">
-        <h1 className="hidden shrink-0 pl-1 pr-4 text-2xl lg:flex">
-          AlgoFlow
-        </h1>
-        <div className="flex w-full min-w-0 flex-col items-stretch justify-start gap-3 py-4 sm:flex-row sm:flex-wrap sm:items-end sm:justify-end sm:py-0">
-          <Select
-            label="Mode"
-            value={mode}
-            options={VISUALIZATION_MODES}
-            isDisabled={isDisabled}
-            onChange={(e) => {
-              handleModeChange(e.target.value as VisualizationMode);
-            }}
-          />
-          <Select
-            label="Maze"
-            value={maze}
-            options={MAZES}
-            isDisabled={isDisabled}
-            onChange={(e) => {
-              handleGenerateMaze(e.target.value as MazeType);
-            }}
-          />
-          <Select
-            label={mode === "COMPARE" ? "Algorithm A" : "Algorithm"}
-            value={algorithm}
-            isDisabled={isDisabled}
-            options={PATHFINDING_ALGORITHMS}
-            onChange={(e) => {
-              handleAlgorithmChange(e.target.value as AlgorithmType);
-            }}
-          />
-          {mode === "COMPARE" ? (
-            <Select
-              label="Algorithm B"
-              value={comparisonAlgorithm}
-              isDisabled={isDisabled}
-              options={PATHFINDING_ALGORITHMS}
-              onChange={(e) => {
-                handleComparisonAlgorithmChange(e.target.value as AlgorithmType);
-              }}
-            />
-          ) : null}
-          {mode === "SINGLE" ? (
-            <Select
-              label="Run Mode"
-              value={runMode}
-              options={RUN_MODES}
-              isDisabled={isDisabled}
-              onChange={(e) => {
-                handleRunModeChange(e.target.value as RunMode);
-              }}
-            />
-          ) : null}
-          {mode === "COMPARE" || runMode === "ANIMATE" ? (
-            <Select
-              label="Speed"
-              value={speed}
-              options={SPEEDS}
-              isDisabled={isDisabled}
-              onChange={(e) => {
-                setSpeed(Number(e.target.value) as SpeedType);
-              }}
-            />
-          ) : null}
+  const renderControls = () => (
+    <div className="grid gap-3">
+      <Select
+        label="Mode"
+        value={mode}
+        options={VISUALIZATION_MODES}
+        isDisabled={isDisabled}
+        onChange={(e) => {
+          handleModeChange(e.target.value as VisualizationMode);
+        }}
+      />
+      <Select
+        label="Maze"
+        value={maze}
+        options={MAZES}
+        isDisabled={isDisabled}
+        onChange={(e) => {
+          handleGenerateMaze(e.target.value as MazeType);
+        }}
+      />
+      <Select
+        label={mode === "COMPARE" ? "Algorithm A" : "Algorithm"}
+        value={algorithm}
+        isDisabled={isDisabled}
+        options={PATHFINDING_ALGORITHMS}
+        onChange={(e) => {
+          handleAlgorithmChange(e.target.value as AlgorithmType);
+        }}
+      />
+      {mode === "COMPARE" ? (
+        <Select
+          label="Algorithm B"
+          value={comparisonAlgorithm}
+          isDisabled={isDisabled}
+          options={PATHFINDING_ALGORITHMS}
+          onChange={(e) => {
+            handleComparisonAlgorithmChange(e.target.value as AlgorithmType);
+          }}
+        />
+      ) : null}
+      {mode === "SINGLE" ? (
+        <Select
+          label="Run Mode"
+          value={runMode}
+          options={RUN_MODES}
+          isDisabled={isDisabled}
+          onChange={(e) => {
+            handleRunModeChange(e.target.value as RunMode);
+          }}
+        />
+      ) : null}
+      {mode === "COMPARE" || runMode === "ANIMATE" ? (
+        <Select
+          label="Speed"
+          value={speed}
+          options={SPEEDS}
+          isDisabled={isDisabled}
+          onChange={(e) => {
+            setSpeed(Number(e.target.value) as SpeedType);
+          }}
+        />
+      ) : null}
+      <div>
+        <p className="app-subtle ml-1 text-xs font-semibold uppercase">
+          Action
+        </p>
+        <div className="mt-1 min-h-11 w-full min-w-0">
           {mode === "SINGLE" && runMode === "STEP" ? (
             <StepControls
               isDisabled={isDisabled}
@@ -575,24 +580,67 @@ export function Nav({
               handlerRunVisualizer={handlerRunVisualizer}
             />
           )}
-          <button
-            type="button"
-            onClick={() => setIsGuidesOpen(true)}
-            className="flex h-10 w-full items-center justify-center gap-2 self-center rounded-md bg-gray-800 px-3 text-sm font-semibold text-gray-100 transition hover:bg-gray-700 focus:outline-none focus:ring focus:ring-sky-400/40 sm:w-auto sm:self-end"
-          >
-            <BsJournalText className="h-4 w-4" />
-            Guides
-          </button>
-          <button
-            type="button"
-            onClick={() => setIsFeedbackOpen(true)}
-            className="flex h-10 w-full items-center justify-center gap-2 self-center rounded-md bg-gray-800 px-3 text-sm font-semibold text-gray-100 transition hover:bg-gray-700 focus:outline-none focus:ring focus:ring-sky-400/40 sm:w-auto sm:self-end"
-          >
-            <BsChatDots className="h-4 w-4" />
-            Feedback
-          </button>
         </div>
       </div>
+      <div className="grid gap-2 pt-1">
+        <Button
+          type="button"
+          variant="secondary"
+          onClick={() => setIsGuidesOpen(true)}
+          className="w-full justify-start"
+        >
+          <BsJournalText className="h-4 w-4" />
+          Guides
+        </Button>
+        <Button
+          type="button"
+          variant="secondary"
+          onClick={() => setIsFeedbackOpen(true)}
+          className="w-full justify-start"
+        >
+          <BsChatDots className="h-4 w-4" />
+          Feedback
+        </Button>
+      </div>
+      <ThemeToggle />
+    </div>
+  );
+
+  return (
+    <aside className="app-surface sticky top-3 z-20 rounded-lg border p-3 shadow-sm shadow-slate-950/5 lg:h-[calc(100dvh-1.5rem)] lg:overflow-y-auto lg:p-4">
+      <div className="flex items-center justify-between gap-3">
+        <Link
+          to="/"
+          className="inline-flex min-h-11 items-center gap-3 rounded-md focus:outline-none focus:ring-2 focus:ring-[rgb(var(--color-accent))]/40"
+        >
+          <img
+            src="/Allgoflow-logo.png"
+            alt="AlgoFlow"
+            className="h-10 w-10 rounded-md object-cover"
+          />
+          <div>
+            <p className="app-heading text-base font-bold">AlgoFlow</p>
+            <p className="app-subtle text-xs">Learning workbench</p>
+          </div>
+        </Link>
+        <Link
+          to="/"
+          aria-label="Back to home"
+          title="Back to home"
+          className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md border border-[rgb(var(--color-border))] bg-[rgb(var(--color-surface-strong))] text-[rgb(var(--color-muted))] transition hover:text-[rgb(var(--color-text))] focus:outline-none focus:ring-2 focus:ring-[rgb(var(--color-accent))]/40 lg:hidden"
+        >
+          <BsHouse className="h-4 w-4" />
+        </Link>
+      </div>
+
+      <details className="mt-4" open>
+        <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between rounded-md border border-[rgb(var(--color-border))] bg-[rgb(var(--color-surface-strong))] px-3 py-2 text-sm font-bold lg:hidden">
+          Controls
+          <BsChevronDown className="h-4 w-4" />
+        </summary>
+        <div className="mt-3 lg:mt-0">{renderControls()}</div>
+      </details>
+
       <GuidesModal
         isOpen={isGuidesOpen}
         onClose={() => setIsGuidesOpen(false)}
@@ -610,7 +658,7 @@ export function Nav({
           Feedback sent successfully.
         </div>
       ) : null}
-    </div>
+    </aside>
   );
 }
 
@@ -638,18 +686,26 @@ function StepControls({
 
   if (!stepSession) {
     return (
-      <StepButton
-        label="Start step mode"
-        isDisabled={isDisabled}
-        onClick={onStart}
-      >
-        <BsFillPlayFill className="h-5 w-5" />
-      </StepButton>
+      <div className="grid w-full min-w-0 gap-2">
+        <Button
+          type="button"
+          variant="primary"
+          disabled={isDisabled}
+          onClick={onStart}
+          className="rounded-full"
+        >
+          <BsFillPlayFill className="h-5 w-5" />
+          Start Step
+        </Button>
+        <div className="min-h-11 min-w-0 truncate rounded-md border border-[rgb(var(--color-border))] bg-[rgb(var(--color-surface-strong))] px-3 py-2 text-center text-sm font-semibold text-[rgb(var(--color-text))]">
+          Step 0 / 0
+        </div>
+      </div>
     );
   }
 
   return (
-    <div className="flex shrink-0 items-center gap-2 self-center sm:self-end">
+    <div className="grid w-full min-w-0 grid-cols-3 gap-2">
       <StepButton
         label="Previous step"
         isDisabled={isDisabled || !canGoPrevious}
@@ -673,7 +729,7 @@ function StepControls({
       >
         <GrPowerReset className="h-5 w-5" />
       </StepButton>
-      <div className="min-w-[8.5rem] whitespace-nowrap rounded-md bg-gray-800 px-3 py-2 text-center text-sm font-semibold text-gray-100">
+      <div className="col-span-3 min-h-11 min-w-0 truncate rounded-md border border-[rgb(var(--color-border))] bg-[rgb(var(--color-surface-strong))] px-3 py-2 text-center text-sm font-semibold text-[rgb(var(--color-text))]">
         Step {currentStep} / {totalSteps}
       </div>
     </div>
@@ -770,7 +826,7 @@ function StepButton({
       onPointerUp={() => stopHoldRepeat()}
       onPointerLeave={() => stopHoldRepeat(true)}
       onPointerCancel={() => stopHoldRepeat(true)}
-      className="touch-none rounded-full bg-sky-500 p-2.5 text-white transition hover:bg-sky-600 focus:outline-none focus:ring focus:ring-sky-300 focus:ring-opacity-30 disabled:pointer-events-none disabled:opacity-50"
+      className="mx-auto inline-flex h-11 w-11 touch-none items-center justify-center rounded-full bg-[rgb(var(--color-accent))] p-0 text-white transition hover:bg-[rgb(var(--color-accent-strong))] focus:outline-none focus:ring-2 focus:ring-[rgb(var(--color-accent))]/35 disabled:pointer-events-none disabled:opacity-50"
     >
       {children}
     </button>
