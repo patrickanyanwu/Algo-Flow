@@ -1,4 +1,9 @@
-import { ButtonHTMLAttributes, ReactNode, SelectHTMLAttributes } from "react";
+import {
+  ButtonHTMLAttributes,
+  ReactNode,
+  SelectHTMLAttributes,
+  forwardRef,
+} from "react";
 import { twMerge } from "tailwind-merge";
 
 type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";
@@ -48,15 +53,16 @@ export function IconButton({
   );
 }
 
-export function Panel({
-  children,
-  className,
-}: {
-  children: ReactNode;
-  className?: string;
-}) {
+export const Panel = forwardRef<
+  HTMLElement,
+  {
+    children: ReactNode;
+    className?: string;
+  }
+>(function Panel({ children, className }, ref) {
   return (
     <section
+      ref={ref}
       className={twMerge(
         "app-surface rounded-lg border p-4 shadow-sm shadow-slate-950/5",
         className
@@ -65,7 +71,7 @@ export function Panel({
       {children}
     </section>
   );
-}
+});
 
 export function Badge({
   children,

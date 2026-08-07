@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { ValidationError, useForm } from "@formspree/react";
 import { BsChevronDown, BsX } from "react-icons/bs";
 
@@ -109,7 +110,7 @@ export function FeedbackModal({
     return null;
   }
 
-  return (
+  return createPortal(
     <div
       className={`fixed inset-0 z-50 flex items-center justify-center bg-black/60 px-4 py-6 ${
         isClosing ? "feedback-overlay-exit" : "feedback-overlay-enter"
@@ -242,6 +243,7 @@ export function FeedbackModal({
           </button>
         </form>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

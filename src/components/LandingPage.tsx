@@ -2,11 +2,12 @@ import { Link } from "react-router-dom";
 import {
   BsArrowRight,
   BsBarChart,
+  BsDiagram3,
   BsGrid3X3Gap,
   BsLayers,
 } from "react-icons/bs";
-import { ThemeToggle } from "./ThemeToggle";
 import { Panel } from "./ui";
+import { SiteNav } from "./SiteNav";
 
 const FEATURES = [
   {
@@ -48,25 +49,9 @@ const PREVIEW_CELL_STYLES: Record<string, string> = {
 
 export function LandingPage() {
   return (
-    <main className="min-h-dvh overflow-hidden bg-[rgb(var(--color-app))] px-4 py-5 text-[rgb(var(--color-text))] sm:px-6 lg:px-8">
-      <div className="mx-auto flex min-h-[calc(100dvh-2.5rem)] max-w-7xl flex-col">
-        <header className="flex items-center justify-between gap-4">
-          <Link
-            to="/"
-            className="inline-flex min-h-11 items-center gap-3 rounded-md focus:outline-none focus:ring-2 focus:ring-[rgb(var(--color-accent))]/40"
-          >
-            <img
-              src="/Allgoflow-logo.png"
-              alt="AlgoFlow"
-              className="h-10 w-10 rounded-md object-cover"
-            />
-            <span className="app-heading hidden text-lg font-bold sm:inline">
-              AlgoFlow
-            </span>
-          </Link>
-          <ThemeToggle />
-        </header>
-
+    <main className="min-h-dvh overflow-hidden bg-[rgb(var(--color-app))] text-[rgb(var(--color-text))]">
+      <SiteNav />
+      <div className="mx-auto flex min-h-[calc(100dvh-4rem)] max-w-7xl flex-col px-4 py-5 sm:px-6 lg:px-8">
         <section className="grid flex-1 items-center gap-10 py-10 lg:grid-cols-[minmax(0,0.9fr)_minmax(34rem,1.1fr)] lg:py-14">
           <div className="max-w-2xl">
             <p className="app-heading text-sm font-semibold uppercase text-[rgb(var(--color-accent))]">
@@ -84,8 +69,15 @@ export function LandingPage() {
                 to="/visualizer"
                 className="inline-flex min-h-12 items-center justify-center gap-2 rounded-md bg-[rgb(var(--color-accent))] px-5 py-3 text-sm font-bold text-white shadow-lg shadow-sky-950/10 transition hover:bg-[rgb(var(--color-accent-strong))] focus:outline-none focus:ring-2 focus:ring-[rgb(var(--color-accent))]/40"
               >
-                Launch Visualizer
+                Launch Grid
                 <BsArrowRight className="h-4 w-4" />
+              </Link>
+              <Link
+                to="/graph"
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-md border border-[rgb(var(--color-border))] bg-[rgb(var(--color-surface))] px-5 py-3 text-sm font-bold text-[rgb(var(--color-text))] transition hover:bg-[rgb(var(--color-surface-raised))] focus:outline-none focus:ring-2 focus:ring-[rgb(var(--color-accent))]/40"
+              >
+                Build a Graph
+                <BsDiagram3 className="h-4 w-4" />
               </Link>
               <a
                 href="#features"
