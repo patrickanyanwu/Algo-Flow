@@ -7,7 +7,6 @@ import {
   useRef,
   useState,
 } from "react";
-import { Link } from "react-router-dom";
 import { usePathfinding } from "../hooks/usePathfinding";
 import { useTile } from "../hooks/useTile";
 import {
@@ -37,18 +36,12 @@ import { createAlgorithmRunStats } from "../utils/algorithmRunStats";
 import { runPathfindingSteps } from "../utils/runPathfindingSteps";
 import { applyStepToGrid, clearStepGrid } from "../utils/stepGrid";
 import {
-  BsChatDots,
   BsChevronDown,
   BsFillPlayFill,
-  BsHouse,
-  BsJournalText,
   BsSkipBackwardFill,
   BsSkipForwardFill,
 } from "react-icons/bs";
 import { GrPowerReset } from "react-icons/gr";
-import { FeedbackModal } from "./FeedbackModal";
-import { GuidesModal } from "./GuidesModal";
-import { ThemeToggle } from "./ThemeToggle";
 import { Button } from "./ui";
 
 const STEP_HOLD_DELAY_MS = 260;
@@ -60,9 +53,6 @@ export function Nav({
   isVisualizationRunningRef: MutableRefObject<boolean>;
 }) {
   const [isDisabled, setIsDisabled] = useState(false);
-  const [isFeedbackOpen, setIsFeedbackOpen] = useState(false);
-  const [isGuidesOpen, setIsGuidesOpen] = useState(false);
-  const [showFeedbackSuccess, setShowFeedbackSuccess] = useState(false);
   const {
     mode,
     setMode,
@@ -476,23 +466,6 @@ export function Nav({
     clearComparisonStats();
   };
 
-  const handleFeedbackSuccess = () => {
-    setIsFeedbackOpen(false);
-    setShowFeedbackSuccess(true);
-  };
-
-  useEffect(() => {
-    if (!showFeedbackSuccess) {
-      return;
-    }
-
-    const timeoutId = window.setTimeout(() => {
-      setShowFeedbackSuccess(false);
-    }, 4000);
-
-    return () => window.clearTimeout(timeoutId);
-  }, [showFeedbackSuccess]);
-
   const renderControls = () => (
     <div className="grid gap-3">
       <Select
@@ -582,82 +555,18 @@ export function Nav({
           )}
         </div>
       </div>
-      <div className="grid gap-2 pt-1">
-        <Button
-          type="button"
-          variant="secondary"
-          onClick={() => setIsGuidesOpen(true)}
-          className="w-full justify-start"
-        >
-          <BsJournalText className="h-4 w-4" />
-          Guides
-        </Button>
-        <Button
-          type="button"
-          variant="secondary"
-          onClick={() => setIsFeedbackOpen(true)}
-          className="w-full justify-start"
-        >
-          <BsChatDots className="h-4 w-4" />
-          Feedback
-        </Button>
-      </div>
-      <ThemeToggle />
     </div>
   );
 
   return (
-    <aside className="app-surface sticky top-3 z-20 rounded-lg border p-3 shadow-sm shadow-slate-950/5 lg:h-[calc(100dvh-1.5rem)] lg:overflow-y-auto lg:p-4">
-      <div className="flex items-center justify-between gap-3">
-        <Link
-          to="/"
-          className="inline-flex min-h-11 items-center gap-3 rounded-md focus:outline-none focus:ring-2 focus:ring-[rgb(var(--color-accent))]/40"
-        >
-          <img
-            src="/Allgoflow-logo.png"
-            alt="AlgoFlow"
-            className="h-10 w-10 rounded-md object-cover"
-          />
-          <div>
-            <p className="app-heading text-base font-bold">AlgoFlow</p>
-            <p className="app-subtle text-xs">Learning workbench</p>
-          </div>
-        </Link>
-        <Link
-          to="/"
-          aria-label="Back to home"
-          title="Back to home"
-          className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md border border-[rgb(var(--color-border))] bg-[rgb(var(--color-surface-strong))] text-[rgb(var(--color-muted))] transition hover:text-[rgb(var(--color-text))] focus:outline-none focus:ring-2 focus:ring-[rgb(var(--color-accent))]/40 lg:hidden"
-        >
-          <BsHouse className="h-4 w-4" />
-        </Link>
-      </div>
-
-      <details className="mt-4" open>
+    <aside className="app-surface sticky top-[4.75rem] z-20 rounded-lg border p-3 shadow-sm shadow-slate-950/5 lg:h-[calc(100dvh-5.5rem)] lg:overflow-y-auto lg:p-4">
+      <details open>
         <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between rounded-md border border-[rgb(var(--color-border))] bg-[rgb(var(--color-surface-strong))] px-3 py-2 text-sm font-bold lg:hidden">
           Controls
           <BsChevronDown className="h-4 w-4" />
         </summary>
         <div className="mt-3 lg:mt-0">{renderControls()}</div>
       </details>
-
-      <GuidesModal
-        isOpen={isGuidesOpen}
-        onClose={() => setIsGuidesOpen(false)}
-      />
-      <FeedbackModal
-        isOpen={isFeedbackOpen}
-        onClose={() => setIsFeedbackOpen(false)}
-        onSuccess={handleFeedbackSuccess}
-      />
-      {showFeedbackSuccess ? (
-        <div
-          role="alert"
-          className="feedback-success-alert fixed left-1/2 top-4 z-[60] w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 rounded-md border border-green-400/40 bg-green-500 px-4 py-3 text-center text-sm font-semibold text-white shadow-2xl"
-        >
-          Feedback sent successfully.
-        </div>
-      ) : null}
     </aside>
   );
 }
