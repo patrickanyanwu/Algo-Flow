@@ -14,12 +14,12 @@ import { ThemeToggle } from "./ThemeToggle";
 const navItems = [
   { to: "/", label: "Home", icon: <BsHouse className="h-4 w-4" /> },
   {
-    to: "/visualizer",
+    to: "/visualiser/grid",
     label: "Grid",
     icon: <BsGrid3X3Gap className="h-4 w-4" />,
   },
   {
-    to: "/graph",
+    to: "/visualiser/graph",
     label: "Graph",
     icon: <BsDiagram3 className="h-4 w-4" />,
   },

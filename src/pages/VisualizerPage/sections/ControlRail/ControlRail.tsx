@@ -1,22 +1,14 @@
-import {
-  MutableRefObject,
-  MouseEvent,
-  PointerEvent,
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-} from "react";
-import { usePathfinding } from "../hooks/usePathfinding";
-import { useTile } from "../hooks/useTile";
+import { MutableRefObject, useState } from "react";
+import { usePathfinding } from "../../../../hooks/usePathfinding";
+import { useTile } from "../../../../hooks/useTile";
 import {
   VISUALIZATION_MODES,
   MAZES,
   PATHFINDING_ALGORITHMS,
   RUN_MODES,
   SPEEDS,
-} from "../utils/constants";
-import { resetGrid } from "../utils/resetGrid";
+} from "../../../../utils/constants";
+import { resetGrid } from "../../../../utils/resetGrid";
 import {
   AlgorithmType,
   GridId,
@@ -24,30 +16,21 @@ import {
   RunMode,
   SpeedType,
   VisualizationMode,
-} from "../utils/types";
-import { Select } from "./Select";
-import { useSpeed } from "../hooks/useSpeed";
-import { runMazeAlgorithm } from "../utils/runMazeAlgorithm";
-import { PlayButton } from "./PlayButton";
-import { runPathfindingAlgorithm } from "../utils/runPathfindingAlgorithm";
-import { animatePath, getAnimationDuration } from "../utils/animatePath";
-import { cloneGridForRun, isEqual } from "../utils/helpers";
-import { createAlgorithmRunStats } from "../utils/algorithmRunStats";
-import { runPathfindingSteps } from "../utils/runPathfindingSteps";
-import { applyStepToGrid, clearStepGrid } from "../utils/stepGrid";
-import {
-  BsChevronDown,
-  BsFillPlayFill,
-  BsSkipBackwardFill,
-  BsSkipForwardFill,
-} from "react-icons/bs";
-import { GrPowerReset } from "react-icons/gr";
-import { Button } from "./ui";
+} from "../../../../utils/types";
+import { Select } from "../../../../components/Select";
+import { useSpeed } from "../../../../hooks/useSpeed";
+import { runMazeAlgorithm } from "../../../../utils/runMazeAlgorithm";
+import { PlayButton } from "../../../../components/PlayButton";
+import { runPathfindingAlgorithm } from "../../../../utils/runPathfindingAlgorithm";
+import { animatePath, getAnimationDuration } from "../../../../utils/animatePath";
+import { cloneGridForRun, isEqual } from "../../../../utils/helpers";
+import { createAlgorithmRunStats } from "../../../../utils/algorithmRunStats";
+import { runPathfindingSteps } from "../../../../utils/runPathfindingSteps";
+import { applyStepToGrid, clearStepGrid } from "../../../../utils/stepGrid";
+import { BsChevronDown } from "react-icons/bs";
+import { StepControls } from "./components/StepControls/StepControls";
 
-const STEP_HOLD_DELAY_MS = 260;
-const STEP_HOLD_REPEAT_MS = 70;
-
-export function Nav({
+export function ControlRail({
   isVisualizationRunningRef,
 }: {
   isVisualizationRunningRef: MutableRefObject<boolean>;
@@ -568,176 +551,5 @@ export function Nav({
         <div className="mt-3 lg:mt-0">{renderControls()}</div>
       </details>
     </aside>
-  );
-}
-
-function StepControls({
-  isDisabled,
-  stepSession,
-  onStart,
-  onPrevious,
-  onNext,
-  onReset,
-}: {
-  isDisabled: boolean;
-  stepSession: ReturnType<typeof usePathfinding>["stepSession"];
-  onStart: () => void;
-  onPrevious: () => void;
-  onNext: () => void;
-  onReset: () => void;
-}) {
-  const currentStep = stepSession ? stepSession.currentStepIndex + 1 : 0;
-  const totalSteps = stepSession?.steps.length ?? 0;
-  const canGoPrevious = Boolean(stepSession && stepSession.currentStepIndex >= 0);
-  const canGoNext = Boolean(
-    stepSession && stepSession.currentStepIndex < stepSession.steps.length - 1
-  );
-
-  if (!stepSession) {
-    return (
-      <div className="grid w-full min-w-0 gap-2">
-        <Button
-          type="button"
-          variant="primary"
-          disabled={isDisabled}
-          onClick={onStart}
-          className="rounded-full"
-        >
-          <BsFillPlayFill className="h-5 w-5" />
-          Start Step
-        </Button>
-        <div className="min-h-11 min-w-0 truncate rounded-md border border-[rgb(var(--color-border))] bg-[rgb(var(--color-surface-strong))] px-3 py-2 text-center text-sm font-semibold text-[rgb(var(--color-text))]">
-          Step 0 / 0
-        </div>
-      </div>
-    );
-  }
-
-  return (
-    <div className="grid w-full min-w-0 grid-cols-3 gap-2">
-      <StepButton
-        label="Previous step"
-        isDisabled={isDisabled || !canGoPrevious}
-        onClick={onPrevious}
-        repeatOnHold
-      >
-        <BsSkipBackwardFill className="h-5 w-5" />
-      </StepButton>
-      <StepButton
-        label="Next step"
-        isDisabled={isDisabled || !canGoNext}
-        onClick={onNext}
-        repeatOnHold
-      >
-        <BsSkipForwardFill className="h-5 w-5" />
-      </StepButton>
-      <StepButton
-        label="Reset step mode"
-        isDisabled={isDisabled}
-        onClick={onReset}
-      >
-        <GrPowerReset className="h-5 w-5" />
-      </StepButton>
-      <div className="col-span-3 min-h-11 min-w-0 truncate rounded-md border border-[rgb(var(--color-border))] bg-[rgb(var(--color-surface-strong))] px-3 py-2 text-center text-sm font-semibold text-[rgb(var(--color-text))]">
-        Step {currentStep} / {totalSteps}
-      </div>
-    </div>
-  );
-}
-
-function StepButton({
-  label,
-  isDisabled,
-  onClick,
-  children,
-  repeatOnHold = false,
-}: {
-  label: string;
-  isDisabled: boolean;
-  onClick: () => void;
-  children: React.ReactNode;
-  repeatOnHold?: boolean;
-}) {
-  const holdDelayRef = useRef<number | null>(null);
-  const holdIntervalRef = useRef<number | null>(null);
-  const didRepeatRef = useRef(false);
-  const onClickRef = useRef(onClick);
-
-  useEffect(() => {
-    onClickRef.current = onClick;
-  }, [onClick]);
-
-  const stopHoldRepeat = useCallback((resetRepeatFlag = false) => {
-    if (holdDelayRef.current) {
-      window.clearTimeout(holdDelayRef.current);
-      holdDelayRef.current = null;
-    }
-
-    if (holdIntervalRef.current) {
-      window.clearInterval(holdIntervalRef.current);
-      holdIntervalRef.current = null;
-    }
-
-    if (resetRepeatFlag) {
-      didRepeatRef.current = false;
-    }
-  }, []);
-
-  useEffect(() => {
-    if (isDisabled) {
-      stopHoldRepeat(true);
-    }
-  }, [isDisabled, stopHoldRepeat]);
-
-  useEffect(() => {
-    return () => stopHoldRepeat(true);
-  }, [stopHoldRepeat]);
-
-  const startHoldRepeat = (event: PointerEvent<HTMLButtonElement>) => {
-    if (
-      !repeatOnHold ||
-      isDisabled ||
-      (event.pointerType === "mouse" && event.button !== 0)
-    ) {
-      return;
-    }
-
-    stopHoldRepeat(true);
-    event.currentTarget.setPointerCapture(event.pointerId);
-
-    holdDelayRef.current = window.setTimeout(() => {
-      didRepeatRef.current = true;
-      onClickRef.current();
-      holdIntervalRef.current = window.setInterval(() => {
-        onClickRef.current();
-      }, STEP_HOLD_REPEAT_MS);
-    }, STEP_HOLD_DELAY_MS);
-  };
-
-  const handleClick = (event: MouseEvent<HTMLButtonElement>) => {
-    if (didRepeatRef.current) {
-      event.preventDefault();
-      didRepeatRef.current = false;
-      return;
-    }
-
-    onClick();
-  };
-
-  return (
-    <button
-      type="button"
-      title={label}
-      aria-label={label}
-      disabled={isDisabled}
-      onClick={handleClick}
-      onPointerDown={startHoldRepeat}
-      onPointerUp={() => stopHoldRepeat()}
-      onPointerLeave={() => stopHoldRepeat(true)}
-      onPointerCancel={() => stopHoldRepeat(true)}
-      className="mx-auto inline-flex h-11 w-11 touch-none items-center justify-center rounded-full bg-[rgb(var(--color-accent))] p-0 text-white transition hover:bg-[rgb(var(--color-accent-strong))] focus:outline-none focus:ring-2 focus:ring-[rgb(var(--color-accent))]/35 disabled:pointer-events-none disabled:opacity-50"
-    >
-      {children}
-    </button>
   );
 }
