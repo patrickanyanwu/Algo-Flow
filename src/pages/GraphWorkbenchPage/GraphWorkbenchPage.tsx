@@ -16,15 +16,18 @@ import {
   PATH_STEP_MS,
 } from "./constants";
 import { SiteNav } from "../../components/SiteNav";
-import { AlgorithmType, SpeedType } from "../../utils/types";
+import { AlgorithmType, RunMode, SpeedType } from "../../utils/types";
 import { runGraphAlgorithm } from "../../lib/graph/runGraphAlgorithm";
 import { GraphAlgorithmResult, GraphEdgeStatus } from "../../lib/graph/types";
 import { GraphCanvasSection } from "./sections/GraphCanvasSection/GraphCanvasSection";
 import { GraphControlsSection } from "./sections/GraphControlsSection/GraphControlsSection";
 import { GraphSummarySection } from "./sections/GraphSummarySection/GraphSummarySection";
 import {
+  applyGraphStepToEdges,
+  applyGraphStepToNodes,
   applyFrameToEdges,
   applyFrameToNodes,
+  buildGraphAlgorithmSteps,
   clampEdgeWeight,
   clearEdgeRunState,
   clearNodeRunState,
@@ -37,6 +40,7 @@ import {
   GraphFlowEdge,
   GraphFlowNode,
   GraphPresetId,
+  GraphStepSession,
   SelectedElement,
 } from "./types";
 
@@ -46,6 +50,7 @@ function GraphWorkbenchInner() {
     INITIAL_EDGES.map(clearEdgeRunState)
   );
   const [algorithm, setAlgorithm] = useState<AlgorithmType>("BFS");
+  const [runMode, setRunMode] = useState<RunMode>("ANIMATE");
   const [speed, setSpeed] = useState<SpeedType>(1);
   const [selectedPresetId, setSelectedPresetId] = useState<string>("CUSTOM");
   const [selectedElement, setSelectedElement] = useState<SelectedElement>(null);
@@ -55,6 +60,7 @@ function GraphWorkbenchInner() {
   const [lastResult, setLastResult] = useState<GraphAlgorithmResult | null>(
     null
   );
+  const [stepSession, setStepSession] = useState<GraphStepSession | null>(null);
   const canvasRef = useRef<HTMLDivElement | null>(null);
   const nodeCounterRef = useRef(INITIAL_NODES.length + 1);
   const timeoutsRef = useRef<number[]>([]);
@@ -94,12 +100,39 @@ function GraphWorkbenchInner() {
     );
     setEdges((currentEdges) => currentEdges.map(clearEdgeRunState));
     setLastResult(null);
+    setStepSession(null);
     setIsRunning(false);
   }, [clearAnimationTimeouts, setEdges, setNodes, startNodeId, targetNodeId]);
 
+  const getGraphAlgorithmResult = useCallback(
+    ({
+      cleanNodes,
+      cleanEdges,
+    }: {
+      cleanNodes: GraphFlowNode[];
+      cleanEdges: GraphFlowEdge[];
+    }) =>
+      runGraphAlgorithm({
+        algorithm,
+        nodes: cleanNodes.map((node) => ({
+          id: node.id,
+          position: node.position,
+        })),
+        edges: cleanEdges.map((edge) => ({
+          id: edge.id,
+          source: edge.source,
+          target: edge.target,
+          weight: getEdgeWeight(edge),
+        })),
+        startNodeId: startNodeId!,
+        targetNodeId: targetNodeId!,
+      }),
+    [algorithm, startNodeId, targetNodeId]
+  );
+
   const updateSpecialNode = useCallback(
     (nextType: "start" | "target") => {
-      if (!selectedNode || isRunning) {
+      if (!selectedNode || isRunning || stepSession) {
         return;
       }
 
@@ -115,6 +148,7 @@ function GraphWorkbenchInner() {
       setStartNodeId(nextStartNodeId);
       setTargetNodeId(nextTargetNodeId);
       setLastResult(null);
+      setStepSession(null);
       markCustomGraph();
       setNodes((currentNodes) =>
         currentNodes.map((node) =>
@@ -130,13 +164,14 @@ function GraphWorkbenchInner() {
       setEdges,
       setNodes,
       startNodeId,
+      stepSession,
       targetNodeId,
     ]
   );
 
   const handleConnect = useCallback(
     (connection: Connection) => {
-      if (!connection.source || !connection.target || isRunning) {
+      if (!connection.source || !connection.target || isRunning || stepSession) {
         return;
       }
 
@@ -165,13 +200,14 @@ function GraphWorkbenchInner() {
 
       setEdges((currentEdges) => addEdge(nextEdge, currentEdges));
       setLastResult(null);
+      setStepSession(null);
       markCustomGraph();
     },
-    [edges, isRunning, markCustomGraph, setEdges]
+    [edges, isRunning, markCustomGraph, setEdges, stepSession]
   );
 
   const handleSelectedEdgeWeightChange = (weight: number) => {
-    if (!selectedEdge || isRunning) {
+    if (!selectedEdge || isRunning || stepSession) {
       return;
     }
 
@@ -189,11 +225,12 @@ function GraphWorkbenchInner() {
       })
     );
     setLastResult(null);
+    setStepSession(null);
     markCustomGraph();
   };
 
   const applyGraphPreset = (presetId: GraphPresetId) => {
-    if (isRunning) {
+    if (isRunning || stepSession) {
       return;
     }
 
@@ -220,6 +257,7 @@ function GraphWorkbenchInner() {
     setTargetNodeId(preset.targetNodeId);
     setSelectedElement(null);
     setLastResult(null);
+    setStepSession(null);
     setIsRunning(false);
     setSelectedPresetId(preset.id);
     nodeCounterRef.current = 1;
@@ -228,7 +266,7 @@ function GraphWorkbenchInner() {
 
   const handleCreateNode = useCallback(
     () => {
-      if (isRunning) {
+      if (isRunning || stepSession) {
         return;
       }
 
@@ -253,13 +291,14 @@ function GraphWorkbenchInner() {
       setNodes((currentNodes) => currentNodes.concat(nextNode));
       setSelectedElement({ type: "node", id: nextNode.id });
       setLastResult(null);
+      setStepSession(null);
       markCustomGraph();
     },
-    [isRunning, markCustomGraph, screenToFlowPosition, setNodes]
+    [isRunning, markCustomGraph, screenToFlowPosition, setNodes, stepSession]
   );
 
   const handleDeleteSelected = () => {
-    if (!selectedElement || isRunning) {
+    if (!selectedElement || isRunning || stepSession) {
       return;
     }
 
@@ -290,6 +329,7 @@ function GraphWorkbenchInner() {
 
     setSelectedElement(null);
     setLastResult(null);
+    setStepSession(null);
     markCustomGraph();
   };
 
@@ -305,6 +345,7 @@ function GraphWorkbenchInner() {
     setStartNodeId(null);
     setTargetNodeId(null);
     setLastResult(null);
+    setStepSession(null);
     markCustomGraph();
   };
 
@@ -320,6 +361,7 @@ function GraphWorkbenchInner() {
     clearAnimationTimeouts();
     setIsRunning(true);
     setLastResult(null);
+    setStepSession(null);
 
     const cleanNodes = nodes.map((node) =>
       clearNodeRunState(node, startNodeId, targetNodeId)
@@ -328,21 +370,7 @@ function GraphWorkbenchInner() {
     setNodes(cleanNodes);
     setEdges(cleanEdges);
 
-    const result = runGraphAlgorithm({
-      algorithm,
-      nodes: cleanNodes.map((node) => ({
-        id: node.id,
-        position: node.position,
-      })),
-      edges: cleanEdges.map((edge) => ({
-        id: edge.id,
-        source: edge.source,
-        target: edge.target,
-        weight: getEdgeWeight(edge),
-      })),
-      startNodeId,
-      targetNodeId,
-    });
+    const result = getGraphAlgorithmResult({ cleanNodes, cleanEdges });
 
     const speedMultiplier = getSpeedMultiplier(speed);
 
@@ -420,8 +448,85 @@ function GraphWorkbenchInner() {
     timeoutsRef.current.push(pathTimeoutId);
   };
 
+  const handleRunModeChange = (nextRunMode: RunMode) => {
+    resetRunState();
+    setRunMode(nextRunMode);
+  };
+
+  const handleStartStepMode = () => {
+    if (isRunning || !startNodeId || !targetNodeId || nodes.length === 0) {
+      return;
+    }
+
+    clearAnimationTimeouts();
+    const cleanNodes = nodes.map((node) =>
+      clearNodeRunState(node, startNodeId, targetNodeId)
+    );
+    const cleanEdges = edges.map(clearEdgeRunState);
+    const result = getGraphAlgorithmResult({ cleanNodes, cleanEdges });
+    const nodeLabels = Object.fromEntries(
+      cleanNodes.map((node) => [node.id, node.data.label])
+    );
+
+    setNodes(cleanNodes);
+    setEdges(cleanEdges);
+    setLastResult(null);
+    setStepSession({
+      algorithm,
+      steps: buildGraphAlgorithmSteps(result, nodeLabels),
+      currentStepIndex: -1,
+    });
+    setIsRunning(false);
+  };
+
+  const handleApplyStep = (nextStepIndex: number) => {
+    if (!stepSession || !startNodeId || !targetNodeId) {
+      return;
+    }
+
+    const stepIndex = Math.max(
+      -1,
+      Math.min(nextStepIndex, stepSession.steps.length - 1)
+    );
+
+    if (stepIndex === -1) {
+      setNodes((currentNodes) =>
+        currentNodes.map((node) =>
+          clearNodeRunState(node, startNodeId, targetNodeId)
+        )
+      );
+      setEdges((currentEdges) => currentEdges.map(clearEdgeRunState));
+      setLastResult(null);
+      setStepSession({ ...stepSession, currentStepIndex: stepIndex });
+      return;
+    }
+
+    const step = stepSession.steps[stepIndex];
+    setNodes((currentNodes) =>
+      applyGraphStepToNodes({
+        nodes: currentNodes,
+        step,
+        startNodeId,
+        targetNodeId,
+      })
+    );
+    setEdges((currentEdges) =>
+      applyGraphStepToEdges({ edges: currentEdges, step })
+    );
+    setLastResult(step.result);
+    setStepSession({ ...stepSession, currentStepIndex: stepIndex });
+  };
+
+  const handleResetStepMode = () => {
+    resetRunState();
+  };
+
   const runDisabled =
     isRunning || !startNodeId || !targetNodeId || startNodeId === targetNodeId;
+  const activeStep =
+    stepSession && stepSession.currentStepIndex >= 0
+      ? stepSession.steps[stepSession.currentStepIndex]
+      : null;
   const selectedLabel =
     selectedElement?.type === "node"
       ? nodes.find((node) => node.id === selectedElement.id)?.data.label
@@ -437,9 +542,12 @@ function GraphWorkbenchInner() {
         <GraphControlsSection
           selectedPresetId={selectedPresetId}
           isRunning={isRunning}
+          isStepModeActive={Boolean(stepSession)}
           algorithm={algorithm}
+          runMode={runMode}
           speed={speed}
           runDisabled={runDisabled}
+          stepSession={stepSession}
           selectedNode={selectedNode}
           selectedEdge={selectedEdge}
           selectedElement={selectedElement}
@@ -449,9 +557,18 @@ function GraphWorkbenchInner() {
             resetRunState();
             setAlgorithm(nextAlgorithm);
           }}
+          onRunModeChange={handleRunModeChange}
           onSpeedChange={setSpeed}
           onCreateNode={handleCreateNode}
           onRun={handleRun}
+          onStartStepMode={handleStartStepMode}
+          onPreviousStep={() =>
+            handleApplyStep((stepSession?.currentStepIndex ?? 0) - 1)
+          }
+          onNextStep={() =>
+            handleApplyStep((stepSession?.currentStepIndex ?? -1) + 1)
+          }
+          onResetStepMode={handleResetStepMode}
           onUpdateSpecialNode={updateSpecialNode}
           onSelectedEdgeWeightChange={handleSelectedEdgeWeightChange}
           onResetRunState={resetRunState}
@@ -465,7 +582,7 @@ function GraphWorkbenchInner() {
             nodes={nodes}
             edges={edges}
             selectedLabel={selectedLabel ?? "nothing"}
-            isRunning={isRunning}
+            isRunning={isRunning || Boolean(stepSession)}
             onNodesChange={onNodesChange}
             onEdgesChange={onEdgesChange}
             onConnect={handleConnect}
@@ -476,6 +593,8 @@ function GraphWorkbenchInner() {
             lastResult={lastResult}
             isRunning={isRunning}
             metadata={metadata}
+            stepSession={stepSession}
+            activeStep={activeStep}
           />
         </section>
       </div>

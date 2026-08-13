@@ -1,8 +1,12 @@
-import { usePathfinding } from "../../../../../../hooks/usePathfinding";
+type StepControlsSession = {
+  algorithm?: unknown;
+  currentStepIndex: number;
+  steps: unknown[];
+};
 
 export type StepControlsProps = {
   isDisabled: boolean;
-  stepSession: ReturnType<typeof usePathfinding>["stepSession"];
+  stepSession: StepControlsSession | null;
   onStart: () => void;
   onPrevious: () => void;
   onNext: () => void;

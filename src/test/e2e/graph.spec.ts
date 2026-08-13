@@ -24,4 +24,26 @@ test.describe("graph workbench workflow", () => {
     await page.getByRole("button", { name: "Clear Graph" }).click();
     await expect(page.getByRole("button", { name: "Run Graph" })).toBeDisabled();
   });
+
+  test("steps through a graph algorithm manually", async ({ page }) => {
+    await page.goto("/visualiser/graph");
+
+    await page.getByLabel("Preset").selectOption("WEIGHTED_3");
+    await page.getByLabel("Run Mode").selectOption("STEP");
+    await page.getByRole("button", { name: "Start Step" }).click();
+    await expect(page.getByText(/Step 0 \/ \d+/)).toBeVisible();
+
+    await page.getByRole("button", { name: "Next step" }).click();
+    await expect(page.getByText(/Step 1 \/ \d+/)).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Stepping traversal" })).toBeVisible();
+    await expect(page.getByText("Current step")).toBeVisible();
+    await expect(page.getByText(/BFS is checking/i)).toBeVisible();
+
+    await page.getByRole("button", { name: "Previous step" }).click();
+    await expect(page.getByText(/Step 0 \/ \d+/)).toBeVisible();
+
+    await page.getByRole("button", { name: "Reset step mode" }).click();
+    await page.getByLabel("Run Mode").selectOption("ANIMATE");
+    await expect(page.getByRole("button", { name: "Run Graph" })).toBeVisible();
+  });
 });

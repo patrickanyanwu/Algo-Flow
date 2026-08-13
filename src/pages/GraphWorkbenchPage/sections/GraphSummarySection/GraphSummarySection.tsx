@@ -6,7 +6,11 @@ export function GraphSummarySection({
   lastResult,
   isRunning,
   metadata,
+  stepSession = null,
+  activeStep = null,
 }: GraphSummarySectionProps) {
+  const isStepping = Boolean(stepSession && activeStep && !lastResult);
+
   return (
     <div className="grid gap-4 xl:grid-cols-[1fr_1fr]">
       <Panel className="p-4">
@@ -25,13 +29,27 @@ export function GraphSummarySection({
                   : "Target blocked"
                 : isRunning
                   ? "Animating traversal"
-                  : "Freeform Graph Workbench"}
+                  : isStepping
+                    ? "Stepping traversal"
+                    : "Freeform Graph Workbench"}
             </h1>
             <p className="app-muted mt-2 text-sm leading-6">
               {lastResult
                 ? `${lastResult.visitedNodeIds.length} nodes visited, ${lastResult.pathNodeIds.length} nodes in the final path, total cost ${lastResult.pathCost}.`
+                : isStepping && activeStep
+                  ? `${activeStep.visitedNodeIds.length} nodes visited so far. Use Next step to continue or Previous step to review.`
                 : "Create nodes, connect them with edges, choose start and target, then animate the search."}
             </p>
+            {activeStep?.message ? (
+              <div className="mt-3 rounded-lg border border-[rgb(var(--color-warning))]/30 bg-[rgb(var(--color-warning))]/10 px-3 py-2">
+                <p className="text-xs font-semibold uppercase text-[rgb(var(--color-warning))]">
+                  Current step
+                </p>
+                <p className="mt-1 text-sm leading-6 text-[rgb(var(--color-text))]">
+                  {activeStep.message}
+                </p>
+              </div>
+            ) : null}
           </div>
         </div>
       </Panel>

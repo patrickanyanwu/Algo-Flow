@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
+  applyGraphStepToEdges,
+  applyGraphStepToNodes,
   applyFrameToEdges,
   applyFrameToNodes,
+  buildGraphAlgorithmSteps,
   clampEdgeWeight,
   clearEdgeRunState,
   clearNodeRunState,
@@ -11,6 +14,7 @@ import {
   getWeightedEdgeProps,
 } from "../../../pages/GraphWorkbenchPage/graphUtils";
 import { GraphFlowEdge, GraphFlowNode } from "../../../pages/GraphWorkbenchPage/types";
+import { GraphAlgorithmResult } from "../../../lib/graph/types";
 
 const node = (
   id: string,
@@ -85,5 +89,95 @@ describe("graphUtils", () => {
     expect(framedEdges[0].data?.status).toBe("default");
     expect(framedEdges[1].data?.status).toBe("traversed");
     expect(getSpeedMultiplier(0.5)).toBe(0.5);
+  });
+
+  it("builds and applies graph path steps", () => {
+    const result: GraphAlgorithmResult = {
+      algorithm: "BFS",
+      frames: [
+        {
+          currentNodeId: "a",
+          visitedNodeIds: ["a"],
+          frontierNodeIds: ["b"],
+          traversedEdgeIds: ["ab"],
+        },
+      ],
+      pathNodeIds: ["a", "b", "c"],
+      pathEdgeIds: ["ab", "bc"],
+      pathCost: 3,
+      visitedNodeIds: ["a", "b", "c"],
+      reachedTarget: true,
+    };
+    const steps = buildGraphAlgorithmSteps(result, {
+      a: "A",
+      b: "B",
+      c: "C",
+    });
+
+    expect(steps).toHaveLength(4);
+    expect(steps[0]).toMatchObject({
+      currentNodeId: "a",
+      pathNodeIds: [],
+      result: null,
+      message: "BFS is checking A. 1 nodes have been visited. Frontier: B.",
+    });
+    expect(steps[3]).toMatchObject({
+      currentNodeId: "c",
+      pathNodeIds: ["a", "b", "c"],
+      pathEdgeIds: ["ab", "bc"],
+      result,
+      message: "BFS is tracing the final path through C.",
+    });
+
+    const steppedNodes = applyGraphStepToNodes({
+      nodes: [node("a"), node("b"), node("c")],
+      step: steps[3],
+      startNodeId: "a",
+      targetNodeId: "c",
+    });
+    expect(steppedNodes.map((item) => item.data.status)).toEqual([
+      "start",
+      "path",
+      "target",
+    ]);
+
+    const steppedEdges = applyGraphStepToEdges({
+      edges: [edge("ab"), edge("bc")],
+      step: steps[3],
+    });
+    expect(steppedEdges.map((item) => item.data?.status)).toEqual([
+      "path",
+      "path",
+    ]);
+  });
+
+  it("adds a final blocked step without path highlights", () => {
+    const result: GraphAlgorithmResult = {
+      algorithm: "DFS",
+      frames: [
+        {
+          currentNodeId: "a",
+          visitedNodeIds: ["a"],
+          frontierNodeIds: [],
+          traversedEdgeIds: [],
+        },
+      ],
+      pathNodeIds: [],
+      pathEdgeIds: [],
+      pathCost: 0,
+      visitedNodeIds: ["a"],
+      reachedTarget: false,
+    };
+
+    const steps = buildGraphAlgorithmSteps(result);
+    expect(steps[steps.length - 1]).toMatchObject({
+      currentNodeId: null,
+      frontierNodeIds: [],
+      pathNodeIds: [],
+      pathEdgeIds: [],
+      result,
+      message:
+        "The search is complete, but the target could not be reached from the start.",
+    });
   });
 });

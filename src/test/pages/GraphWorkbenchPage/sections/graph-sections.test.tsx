@@ -87,9 +87,14 @@ describe("graph page sections", () => {
       onCustomPresetSelect: vi.fn(),
       onPresetApply: vi.fn(),
       onAlgorithmChange: vi.fn(),
+      onRunModeChange: vi.fn(),
       onSpeedChange: vi.fn(),
       onCreateNode: vi.fn(),
       onRun: vi.fn(),
+      onStartStepMode: vi.fn(),
+      onPreviousStep: vi.fn(),
+      onNextStep: vi.fn(),
+      onResetStepMode: vi.fn(),
       onUpdateSpecialNode: vi.fn(),
       onSelectedEdgeWeightChange: vi.fn(),
       onResetRunState: vi.fn(),
@@ -101,9 +106,12 @@ describe("graph page sections", () => {
       <GraphControlsSection
         selectedPresetId="CUSTOM"
         isRunning={false}
+        isStepModeActive={false}
         algorithm="BFS"
+        runMode="ANIMATE"
         speed={1}
         runDisabled={false}
+        stepSession={null}
         selectedNode={nodes[0]}
         selectedEdge={edges[0]}
         selectedElement={{ type: "edge", id: "e1" }}
@@ -116,6 +124,9 @@ describe("graph page sections", () => {
     });
     fireEvent.change(screen.getByLabelText("Algorithm"), {
       target: { value: "DFS" },
+    });
+    fireEvent.change(screen.getByLabelText("Run Mode"), {
+      target: { value: "STEP" },
     });
     fireEvent.change(screen.getByLabelText("Speed"), {
       target: { value: "0.5" },
@@ -133,6 +144,7 @@ describe("graph page sections", () => {
 
     expect(handlers.onPresetApply).toHaveBeenCalledWith("WEIGHTED_3");
     expect(handlers.onAlgorithmChange).toHaveBeenCalledWith("DFS");
+    expect(handlers.onRunModeChange).toHaveBeenCalledWith("STEP");
     expect(handlers.onSpeedChange).toHaveBeenCalledWith(0.5);
     expect(handlers.onCreateNode).toHaveBeenCalledOnce();
     expect(handlers.onRun).toHaveBeenCalledOnce();
@@ -151,18 +163,26 @@ describe("graph page sections", () => {
       <GraphControlsSection
         selectedPresetId="WEIGHTED_3"
         isRunning={false}
+        isStepModeActive={false}
         algorithm="BFS"
+        runMode="ANIMATE"
         speed={1}
         runDisabled={false}
+        stepSession={null}
         selectedNode={nodes[0]}
         selectedEdge={edges[0]}
         selectedElement={{ type: "edge", id: "e1" }}
         onCustomPresetSelect={onCustomPresetSelect}
         onPresetApply={vi.fn()}
         onAlgorithmChange={vi.fn()}
+        onRunModeChange={vi.fn()}
         onSpeedChange={vi.fn()}
         onCreateNode={vi.fn()}
         onRun={vi.fn()}
+        onStartStepMode={vi.fn()}
+        onPreviousStep={vi.fn()}
+        onNextStep={vi.fn()}
+        onResetStepMode={vi.fn()}
         onUpdateSpecialNode={vi.fn()}
         onSelectedEdgeWeightChange={vi.fn()}
         onResetRunState={vi.fn()}
@@ -182,18 +202,26 @@ describe("graph page sections", () => {
       <GraphControlsSection
         selectedPresetId="CUSTOM"
         isRunning
+        isStepModeActive={false}
         algorithm="BFS"
+        runMode="ANIMATE"
         speed={1}
         runDisabled
+        stepSession={null}
         selectedNode={null}
         selectedEdge={null}
         selectedElement={null}
         onCustomPresetSelect={vi.fn()}
         onPresetApply={vi.fn()}
         onAlgorithmChange={vi.fn()}
+        onRunModeChange={vi.fn()}
         onSpeedChange={vi.fn()}
         onCreateNode={vi.fn()}
         onRun={vi.fn()}
+        onStartStepMode={vi.fn()}
+        onPreviousStep={vi.fn()}
+        onNextStep={vi.fn()}
+        onResetStepMode={vi.fn()}
         onUpdateSpecialNode={vi.fn()}
         onSelectedEdgeWeightChange={vi.fn()}
         onResetRunState={vi.fn()}
@@ -204,6 +232,110 @@ describe("graph page sections", () => {
 
     expect(screen.getByRole("button", { name: /run graph/i })).toBeDisabled();
     expect(screen.getByRole("spinbutton")).toBeDisabled();
+  });
+
+  it("renders graph step controls and forwards step actions", () => {
+    const handlers = {
+      onStartStepMode: vi.fn(),
+      onPreviousStep: vi.fn(),
+      onNextStep: vi.fn(),
+      onResetStepMode: vi.fn(),
+    };
+
+    const { rerender } = render(
+      <GraphControlsSection
+        selectedPresetId="CUSTOM"
+        isRunning={false}
+        isStepModeActive={false}
+        algorithm="BFS"
+        runMode="STEP"
+        speed={1}
+        runDisabled={false}
+        stepSession={null}
+        selectedNode={nodes[0]}
+        selectedEdge={edges[0]}
+        selectedElement={{ type: "edge", id: "e1" }}
+        onCustomPresetSelect={vi.fn()}
+        onPresetApply={vi.fn()}
+        onAlgorithmChange={vi.fn()}
+        onRunModeChange={vi.fn()}
+        onSpeedChange={vi.fn()}
+        onCreateNode={vi.fn()}
+        onRun={vi.fn()}
+        onUpdateSpecialNode={vi.fn()}
+        onSelectedEdgeWeightChange={vi.fn()}
+        onResetRunState={vi.fn()}
+        onDeleteSelected={vi.fn()}
+        onClearGraph={vi.fn()}
+        {...handlers}
+      />
+    );
+
+    expect(screen.queryByLabelText("Speed")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /start step/i }));
+    expect(handlers.onStartStepMode).toHaveBeenCalledOnce();
+
+    rerender(
+      <GraphControlsSection
+        selectedPresetId="CUSTOM"
+        isRunning={false}
+        isStepModeActive
+        algorithm="BFS"
+        runMode="STEP"
+        speed={1}
+        runDisabled={false}
+        stepSession={{
+          algorithm: "BFS",
+          currentStepIndex: 0,
+          steps: [
+            {
+              currentNodeId: "n1",
+              visitedNodeIds: ["n1"],
+              frontierNodeIds: ["n2"],
+              traversedEdgeIds: ["e1"],
+              pathNodeIds: [],
+              pathEdgeIds: [],
+              result: null,
+              message: "Checking A.",
+            },
+            {
+              currentNodeId: "n2",
+              visitedNodeIds: ["n1", "n2"],
+              frontierNodeIds: [],
+              traversedEdgeIds: ["e1"],
+              pathNodeIds: ["n1", "n2"],
+              pathEdgeIds: ["e1"],
+              result: null,
+              message: "Tracing B.",
+            },
+          ],
+        }}
+        selectedNode={nodes[0]}
+        selectedEdge={edges[0]}
+        selectedElement={{ type: "edge", id: "e1" }}
+        onCustomPresetSelect={vi.fn()}
+        onPresetApply={vi.fn()}
+        onAlgorithmChange={vi.fn()}
+        onRunModeChange={vi.fn()}
+        onSpeedChange={vi.fn()}
+        onCreateNode={vi.fn()}
+        onRun={vi.fn()}
+        onUpdateSpecialNode={vi.fn()}
+        onSelectedEdgeWeightChange={vi.fn()}
+        onResetRunState={vi.fn()}
+        onDeleteSelected={vi.fn()}
+        onClearGraph={vi.fn()}
+        {...handlers}
+      />
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Previous step" }));
+    fireEvent.click(screen.getByRole("button", { name: "Next step" }));
+    fireEvent.click(screen.getByRole("button", { name: "Reset step mode" }));
+
+    expect(handlers.onPreviousStep).toHaveBeenCalledOnce();
+    expect(handlers.onNextStep).toHaveBeenCalledOnce();
+    expect(handlers.onResetStepMode).toHaveBeenCalledOnce();
   });
 
   it("renders graph canvas and forwards graph events", () => {
@@ -295,6 +427,44 @@ describe("graph page sections", () => {
       />
     );
     expect(screen.getByText("Animating traversal")).toBeVisible();
+
+    rerender(
+      <GraphSummarySection
+        lastResult={null}
+        isRunning={false}
+        metadata={GRAPH_ALGORITHM_METADATA.BFS}
+        stepSession={{
+          algorithm: "BFS",
+          currentStepIndex: 0,
+          steps: [
+            {
+              currentNodeId: "a",
+              visitedNodeIds: ["a"],
+              frontierNodeIds: ["b"],
+              traversedEdgeIds: ["e"],
+              pathNodeIds: [],
+              pathEdgeIds: [],
+              result: null,
+              message: "Checking A.",
+            },
+          ],
+        }}
+        activeStep={{
+          currentNodeId: "a",
+          visitedNodeIds: ["a"],
+          frontierNodeIds: ["b"],
+          traversedEdgeIds: ["e"],
+          pathNodeIds: [],
+          pathEdgeIds: [],
+          result: null,
+          message: "BFS is checking A.",
+        }}
+      />
+    );
+    expect(screen.getByText("Stepping traversal")).toBeVisible();
+    expect(screen.getByText("Current step")).toBeVisible();
+    expect(screen.getByText("BFS is checking A.")).toBeVisible();
+    expect(screen.getByText(/1 nodes visited so far/i)).toBeVisible();
 
     const result: GraphAlgorithmResult = {
       algorithm: "BFS",
